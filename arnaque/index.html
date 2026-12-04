@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop Arnaque</title>
+<meta name="description" content="Collez un SMS ou un mail louche : Clépo vous dit en deux secondes si c'est une arnaque. Gratuit, rien n'est envoyé.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%20112%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22k%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%228%22%20y1%3D%2210%22%20x2%3D%2272%22%20y2%3D%22110%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235B8CFF%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23B45BFF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF5BB0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%2264%22%20height%3D%2252%22%20rx%3D%2214%22%20fill%3D%22url%28%23k%29%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2222%22%20width%3D%2248%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230C0E17%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2216%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2216%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2229%22%20width%3D%2222%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233EF0C8%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2239%22%20width%3D%2234%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M40%2062v44%22%20stroke%3D%22url%28%23k%29%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M40%2084h14M40%2098h10%22%20stroke%3D%22url%28%23k%29%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2fb;--ink:#17162a;--soft:#5d5a75;--panel:#fff;--line:#e3e0f0;--grad:linear-gradient(120deg,#2f6bff,#7b4dff 50%,#ff4f9a);--violet:#6d3df0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0e18;--ink:#f1f0fa;--soft:#aeabc6;--panel:#1a1928;--line:#2e2c44;--violet:#9b7bff}}
+:root[data-theme="dark"]{--bg:#0f0e18;--ink:#f1f0fa;--soft:#aeabc6;--panel:#1a1928;--line:#2e2c44;--violet:#9b7bff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+header{background:var(--grad);color:#fff;padding:22px 16px 70px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;font:800 1.2rem Outfit,sans-serif}
+h1{font:800 clamp(2.2rem,7vw,3.4rem)/1.05 Outfit,sans-serif;margin:26px 0 10px}
+header p{font-size:1.15rem;margin:0;max-width:34ch;opacity:.95}
+main{margin-top:-46px}
+.card{background:var(--panel);border-radius:24px;padding:22px;box-shadow:0 20px 50px -30px #2a1a6b66;border:1px solid var(--line);margin-bottom:18px}
+label{font-weight:700;display:block;margin-bottom:8px;font-size:1.1rem}
+textarea{width:100%;min-height:190px;border:2px solid var(--line);border-radius:18px;padding:16px;font:inherit;color:inherit;background:var(--bg);resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:16px;padding:14px 22px;min-height:58px;font:700 1.1rem "Atkinson Hyperlegible",sans-serif;cursor:pointer;background:var(--violet);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.big{background:#e5384f;font-size:1.25rem;flex:1 1 220px}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.verdict{border-radius:22px;padding:22px;color:#fff;margin-top:16px}
+.verdict h2{font:800 1.5rem/1.2 Outfit,sans-serif;margin:0 0 8px;color:#fff}
+.verdict ul{margin:10px 0 0;padding-left:1.2em}
+.verdict .btn{background:#fff;color:#17162a;min-height:48px;padding:10px 16px;font-size:1rem}
+h2{font:800 1.35rem Outfit,sans-serif;margin:0 0 10px}
+ul.tips{margin:0;padding-left:1.2em}ul.tips li{margin-bottom:8px}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.ex button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-size:.95rem;cursor:pointer;min-height:44px}
+footer{text-align:center;color:var(--soft);font-size:.95rem;padding:10px 16px 40px}
+a{color:var(--violet)}
+.priv{color:var(--soft);font-size:.95rem;margin:10px 0 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="34" height="48" aria-hidden="true" viewBox="0 0 80 112"><defs><linearGradient id="lkA" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="72" y2="110"><stop offset="0" stop-color="#5B8CFF"/><stop offset=".55" stop-color="#B45BFF"/><stop offset="1" stop-color="#FF5BB0"/></linearGradient></defs><rect x="8" y="10" width="64" height="52" rx="14" fill="url(#lkA)"/><rect x="16" y="22" width="48" height="32" rx="6" fill="#0C0E17"/><circle cx="23" cy="16" r="2.4" fill="#fff" opacity=".85"/><circle cx="30" cy="16" r="2.4" fill="#fff" opacity=".6"/><rect x="22" y="29" width="22" height="5" rx="2.5" fill="#3EF0C8"/><rect x="22" y="39" width="34" height="4" rx="2" fill="#fff" opacity=".35"/><path d="M40 62v44" stroke="url(#lkA)" stroke-width="12" stroke-linecap="round"/><path d="M40 84h14M40 98h10" stroke="url(#lkA)" stroke-width="10" stroke-linecap="round"/></svg> Clépo</div><h1>Stop Arnaque</h1><p>Un SMS ou un mail vous paraît louche&nbsp;? Collez-le ici&nbsp;: Clépo vous dit tout de suite si c'est une arnaque.</p></div></header>
+<main class="wrap">
+<div class="card">
+<label for="m">Le message à vérifier</label>
+<textarea id="m" placeholder="Collez ici le SMS ou le mail. Par exemple : « Votre colis est en attente, réglez 1,99 € de frais… »"></textarea>
+<div class="row"><button class="btn big" id="go">Vérifier</button><button class="btn alt" id="paste">Coller</button><button class="btn alt" id="clr">Effacer</button></div>
+<p class="priv">Rien n'est envoyé sur Internet : la vérification se fait sur votre appareil.</p>
+<div id="res" aria-live="polite"></div>
+</div>
+<div class="card"><h2>Essayez avec un exemple</h2><div class="ex">
+<button data-ex="Assurance Maladie : votre carte Vitale expire. Pour la renouveler sous 48h, réglez 1,90€ sur ameli-renouvellement.xyz">Faux SMS Carte Vitale</button>
+<button data-ex="Bonjour maman, c'est moi, mon téléphone est cassé, c'est mon nouveau numéro. Écris-moi sur WhatsApp, j'ai un souci urgent.">Faux enfant en détresse</button>
+<button data-ex="Coucou ! On passe vous voir dimanche midi avec les enfants. Bisous">Message normal</button>
+</div></div>
+<div class="card"><h2>C'est une arnaque&nbsp;? Voici quoi faire</h2><ul class="tips">
+<li>Ne cliquez sur aucun lien et ne répondez pas.</li>
+<li>Un SMS : transférez-le gratuitement au <b>33700</b>, puis supprimez-le.</li>
+<li>Un mail ou un site : signalez-le sur <a href="https://www.cybermalveillance.gouv.fr" target="_blank" rel="noopener">cybermalveillance.gouv.fr</a>.</li>
+<li>Vous avez donné votre carte bancaire&nbsp;? Appelez tout de suite votre banque pour la faire bloquer.</li>
+<li>Votre banque, Ameli, les impôts ou la CAF ne demandent jamais vos codes par SMS ou par mail.</li>
+</ul></div>
+<div class="card"><h2>Protégez vos proches</h2><p style="margin:0 0 4px">Envoyez Stop Arnaque à vos parents et grands-parents. Ça peut leur éviter de perdre de l'argent.</p><div class="row"><button class="btn" id="share">Partager Stop Arnaque</button></div></div>
+<p class="priv" style="text-align:center">Stop Arnaque repère les pièges les plus courants. Il ne peut pas tout détecter : dans le doute, demandez à un proche.</p>
+</main>
+<footer>Un outil gratuit de Clépo · Riom · <a href="https://clepo.site" target="_blank" rel="noopener">clepo.site</a><br><a href="https://serenity.clepo.site/confidentialite/" target="_blank" rel="noopener">Mentions légales et confidentialité</a></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const official={ameli:['ameli.fr'],impot:['impots.gouv.fr'],laposte:['laposte.fr','laposte.net'],colissimo:['laposte.fr','colissimo.fr'],chronopost:['chronopost.fr'],paypal:['paypal.com','paypal.fr'],antai:['antai.gouv.fr'],caf:['caf.fr'],amazon:['amazon.fr','amazon.com'],netflix:['netflix.com'],mondialrelay:['mondialrelay.fr'],orange:['orange.fr'],edf:['edf.fr'],creditagricole:['credit-agricole.fr'],labanquepostale:['labanquepostale.fr'],cpf:['moncompteformation.gouv.fr'],vitale:['ameli.fr']};
+const badTld=/\.(xyz|top|click|zip|mov|live|shop|icu|buzz|rest|cfd|sbs|cyou|monster|online|site|info|link)$/i;
+function checkLink(raw){raw=(raw||'').trim();if(!raw)return null;let u;try{u=new URL(/^[a-z]+:\/\//i.test(raw)?raw:'https://'+raw)}catch(e){return{score:3,reasons:["Cette adresse est mal écrite, ce n'est pas un vrai site."],url:null}}
+const h=u.hostname.toLowerCase(),flat=h.replace(/[-.]/g,''),r=[];let s=0;
+if(/^[a-z]+:\/\//i.test(raw)&&u.protocol==='http:'){s+=1;r.push("Le site n'est pas sécurisé (pas de cadenas).")}
+if(/^\d+\.\d+\.\d+\.\d+$/.test(h)){s+=3;r.push("L'adresse est une suite de chiffres : les vrais sites n'utilisent jamais ça.")}
+if(h.includes('xn--')){s+=3;r.push("L'adresse utilise de fausses lettres qui imitent les vraies.")}
+if(raw.includes('@')){s+=2;r.push("L'adresse contient un @ : c'est une ruse pour cacher le vrai site.")}
+if(badTld.test(h)){s+=2;r.push("La fin de l'adresse ("+h.split('.').pop()+") est très utilisée par les arnaqueurs.")}
+if(h.split('.').length>4){s+=1;r.push("L'adresse est anormalement longue.")}
+for(const k in official){if(flat.includes(k)&&!official[k].some(d=>h===d||h.endsWith('.'+d))){s+=4;r.push("Le site fait semblant d'être « "+k+" » mais ce n'est pas son adresse officielle ("+official[k][0]+").");break}}
+return{score:s,reasons:r,url:u.href}}
+const rules=[
+[/urgent|immédiatement|sous 24 ?h|dernier (avis|rappel)|avant ce soir|délai/i,2,"Le message vous presse : les arnaqueurs veulent vous faire agir sans réfléchir."],
+[/colis|livraison|frais de (port|réexpédition|douane)|en attente de livraison/i,2,"Il parle d'un colis bloqué : c'est l'arnaque la plus courante."],
+[/compte (bloqué|suspendu|désactivé)|accès (bloqué|suspendu)|vérifi(er|ez) (votre|vos) (compte|identité|informations)/i,3,"Il dit que votre compte est bloqué et vous demande de vous identifier."],
+[/carte vitale|ameli|assurance maladie|remboursement/i,2,"Il parle de Carte Vitale ou de remboursement : l'Assurance Maladie ne demande jamais ça par SMS."],
+[/amende|antai|contravention|infraction|majoration/i,2,"Il parle d'une amende à payer en ligne tout de suite."],
+[/cpf|compte formation|droits (à|a) la formation/i,3,"Il parle de votre compte formation (CPF) : arnaque très connue."],
+[/code (de|à) \d|code reçu|code de (confirmation|validation)|cryptogramme|numéro de carte|rib|iban/i,4,"Il demande un code ou vos informations de carte : ne les donnez JAMAIS."],
+[/gagn(é|e)|félicitations|cadeau|tirage au sort|lot|loterie/i,2,"Il annonce un gain ou un cadeau : trop beau pour être vrai."],
+[/nouveau numéro|(téléphone|portable|tel) (est )?cassé|j'ai changé de numéro|c'est mon nouveau|écris[- ]moi sur whatsapp/i,2,"Quelqu'un se fait passer pour un proche avec un nouveau numéro : appelez votre proche sur son numéro habituel."],
+[/bit\.ly|tinyurl|cutt\.ly|t\.co\/|is\.gd/i,2,"Le lien est raccourci pour cacher le vrai site."],
+[/conseiller bancaire|service fraude|opération suspecte|virement/i,2,"Il parle de fraude ou de virement : votre banque ne vous demande jamais de valider quelque chose par message."]];
+function verdictHTML(s,reasons,url){const lvl=s>=4?['#e5384f','Danger : c\'est très probablement une arnaque','Ne cliquez sur rien, ne répondez pas, ne donnez aucune information.']:s>=2?['#ff8a1f','Prudence : ce message est louche','Ne cliquez pas tout de suite. Demandez à un proche ou appelez l\'organisme avec son numéro habituel.']:['#14a06b','Rien de suspect trouvé','Restez quand même prudent : ne donnez jamais vos codes ou votre carte bancaire.'];
+const open=url&&s<2?`<div class="row" style="margin-top:14px"><a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener" style="background:#fff;color:#15162a">Ouvrir ce site</a></div>`:'';
+return `<div class="verdict" style="background:${lvl[0]}"><h2>${lvl[1]}</h2><p style="margin:0">${lvl[2]}</p>${reasons.length?'<ul>'+reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${open}</div>`}
+
+
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;speechSynthesis.speak(u)}catch(e){}};
+const check=()=>{const t=$('m').value.trim();if(!t){$('res').innerHTML='<p>Collez d\'abord le message dans la case.</p>';return}let s=0;const r=[];for(const[re,p,why]of rules)if(re.test(t)){s+=p;r.push(why)}
+ const links=t.match(/(https?:\/\/[^\s]+|www\.[^\s]+|\b[a-z0-9-]+\.(fr|com|net|info|xyz|top|click|shop|live|online|site|me|ly)\b[^\s]*)/gi)||[];
+ for(const l of links){const c=checkLink(l);if(c&&c.score){s+=c.score;r.push(...c.reasons)}}
+ if(links.length&&s>=2)r.push("Le message contient un lien : ne cliquez pas dessus.");
+ $('res').innerHTML=verdictHTML(s,[...new Set(r)],null)+'';
+ const v=$('res').querySelector('.verdict');if(v){const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn" id="listen">Écouter la réponse</button>';v.appendChild(b);$('listen').onclick=()=>say(v.querySelector('h2').textContent+'. '+v.querySelector('p').textContent)}
+ $('res').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('go').onclick=check;$('clr').onclick=()=>{$('m').value='';$('res').innerHTML='';$('m').focus()};
+$('paste').onclick=async()=>{try{$('m').value=await navigator.clipboard.readText();check()}catch(e){$('m').focus();$('res').innerHTML='<p>Appuyez longuement dans la case, puis choisissez « Coller ».</p>'}};
+document.querySelector('.ex').onclick=e=>{const b=e.target.closest('[data-ex]');if(b){$('m').value=b.dataset.ex;check()}};
+$('share').onclick=async()=>{const data={title:'Stop Arnaque',text:'Un SMS ou un mail louche ? Vérifie-le ici en deux secondes, c\'est gratuit :',url:location.href};try{if(navigator.share){await navigator.share(data);return}await navigator.clipboard.writeText(data.text+' '+data.url);$('share').textContent='Lien copié !'}catch(e){}};
+}
+</script>
+</body>
+</html>
