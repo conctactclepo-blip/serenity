@@ -145,6 +145,19 @@ h2{font-size:1.35rem;margin:0 0 10px}
 .vopt{margin-top:10px;gap:8px}.vopt .btn{min-height:46px;padding:8px 14px;font-size:.92rem}
 #voxX{flex:none}
 @media (max-width:760px){#vox{flex-direction:column;align-items:center;text-align:center;bottom:calc(var(--tb) + 8px)}#voxX{position:absolute;top:10px;right:10px}.vopt{justify-content:center}}
+#frame{position:fixed;inset:0;z-index:99;background:#000;cursor:pointer}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.2s ease}
+#frame img.on{opacity:1}
+#frame .fc{position:absolute;right:28px;bottom:22px;color:#fff;font:800 clamp(40px,7vw,90px)/1 Outfit,sans-serif;text-shadow:0 4px 24px #000c}
+#frame .fh{position:absolute;left:24px;bottom:26px;color:#fffc;font-weight:700;font-size:1rem;text-shadow:0 2px 10px #000}
+#remAlert{position:fixed;inset:0;z-index:98;background:#0009;display:grid;place-items:center;padding:18px}
+#remAlert .box{background:var(--panel);border-radius:30px;padding:28px;max-width:560px;width:100%;text-align:center;box-shadow:0 30px 80px -20px #000;border:4px solid #ffd23f}
+#remAlert .bell{font-size:3.5rem;line-height:1}
+#remAlert h2{font-size:1.9rem;margin:10px 0 18px}
+.letter{background:#fff;color:#111;border-radius:14px;padding:28px 30px;white-space:pre-wrap;font:1rem/1.6 Georgia,'Times New Roman',serif;box-shadow:0 6px 24px -10px #0005;text-transform:none;letter-spacing:0}
+select.sel2{width:100%;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;min-height:56px}
+input[type=date],input[type=time]{border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;min-height:56px;font-size:1.05rem}
+@media print{body{overflow:visible!important;height:auto!important;background:#fff!important}body *{visibility:hidden!important}#letterOut,#letterOut *{visibility:visible!important}#letterOut{position:absolute!important;left:0;top:0;width:100%;box-shadow:none!important;border-radius:0!important;padding:0!important}}
 @media (max-width:760px){
  #hello{position:static;width:auto;margin-bottom:16px;padding:18px 20px}#hello .t{font-size:2.6rem}
  #desk{overflow:auto;padding:14px}#icons{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));grid-template-rows:none;width:auto;max-width:none;height:auto}
@@ -202,6 +215,8 @@ h2{font-size:1.35rem;margin:0 0 10px}
 <div id="dlg" class="hidden"><div class="box"><p id="dlgMsg"></p><div class="row" id="dlgBtns"></div></div></div>
 <div id="viewer" class="hidden"><img id="viewImg" alt=""><div class="row"><button class="btn alt" id="vPrev">Précédente</button><button class="btn" id="vClose">Fermer</button><button class="btn alt" id="vNext">Suivante</button><button class="btn red" id="vDel">Supprimer</button></div></div>
 <div id="toast" class="hidden"></div>
+<div id="frame" class="hidden" aria-label="Cadre photo"><img id="fA" alt=""><img id="fB" alt=""><div class="fh">Touchez l'écran pour arrêter</div><div class="fc" id="fClock"></div></div>
+<div id="remAlert" class="hidden" role="alertdialog" aria-labelledby="remTxt"><div class="box"><div class="bell">🔔</div><div class="sub">Rappel</div><h2 id="remTxt"></h2><div class="row" style="justify-content:center"><button class="btn green" id="remOk">C'est fait</button><button class="btn alt" id="remLater">Dans 10 minutes</button></div></div></div>
 <div id="vox" class="hidden" role="dialog" aria-label="Clépo, l'assistant vocal">
   <div id="orb"><canvas id="orbC" width="192" height="192" aria-hidden="true"></canvas></div>
   <div id="voxTxt"><div id="voxYou" aria-live="polite"></div><div id="voxMe" aria-live="polite">Bonjour ! Touchez le micro et parlez-moi.</div><div id="voxAct" class="row"></div>
@@ -288,6 +303,9 @@ set:P('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 
 train:P('<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 9h16"/>'),
 mail:P('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>'),
 sos:P('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),
+frame:P('<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="7" width="12" height="10" rx="1"/><path d="M6 15l3-3 3 3 2-2 4 4"/>'),
+rem:P('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>'),
+letter:P('<path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/><path d="M15 4v4h5"/>'),
 conf:P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')};
 const APPS={
 web:{t:'Internet',c:'#2f6bff',s:"Écrivez ce que vous cherchez dans la grande case, puis touchez Chercher sur Google. Vous pouvez aussi toucher un de vos sites favoris."},
@@ -300,9 +318,13 @@ learn:{t:"Apprendre l'ordinateur",c:'#7b4dff',s:"Choisissez une petite leçon. O
 help:{t:'Aide',c:'#9b5cff',s:"Voici les réponses aux questions les plus courantes."},
 mail:{t:'Mon courrier',c:'#1d4ed8',s:"Touchez votre messagerie pour lire vos mails. Un mail vous paraît bizarre ? Touchez Vérifier un message."},
 sos:{t:"À l'aide",c:'#c81e3a',s:"Touchez le gros bouton rouge pour appeler votre proche. En dessous, les numéros d'urgence."},
+frame:{t:'Cadre photo',c:'#0ea5e9',s:"Touchez Lancer le cadre photo : vos photos défilent en grand. Touchez l'écran pour arrêter."},
+rem:{t:'Mes rappels',c:'#f59e0b',s:"Écrivez de quoi je dois vous rappeler, choisissez le jour et l'heure, puis touchez Ajouter le rappel."},
+letter:{t:'Lettres faciles',c:'#64748b',s:"Choisissez la lettre, remplissez les cases, et la lettre s'écrit toute seule. Vous pouvez ensuite l'imprimer."},
 conf:{t:'Confort',c:'#d97706',s:"Ici, vous choisissez la taille du texte, les couleurs de l'écran et la voix de Clépo."},
 set:{t:'Réglages',c:'#5a5d78',s:"Les réglages sont pour la personne qui vous aide."}};
-const order=['web','mail','photo','fam','doc','note','secu','sos','conf','learn','help','set'];
+const order=['web','mail','photo','frame','fam','rem','doc','letter','note','secu','sos','conf','learn','help','set'];
+S.rem=store.get('rem',[]);S.me=store.get('me',{nom:'',adr:'',ville:''});
 $('icons').innerHTML=order.map(k=>`<button class="ico" data-open="${k}"><span class="sq" style="background:${APPS[k].c}">${I[k]}</span>${APPS[k].t}</button>`).join('');
 $('sGrid').innerHTML=order.map(k=>`<button data-open="${k}"><span style="background:${APPS[k].c}">${I[k]}</span>${APPS[k].t}</button>`).join('');
 
@@ -425,6 +447,68 @@ $('cList').onclick=async e=>{const del=e.target.closest('[data-del]'),aid=e.targ
    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pour '+c.n,text:'Une photo pour '+c.n});bravo('Photo envoyée !');box.innerHTML=''}else info("Sur cet appareil, Clépo ne peut pas envoyer la photo tout seul. Utilisez le bouton WhatsApp ou Mail à côté de "+c.n+".")}catch(err){if(err&&err.name!=='AbortError')info("La photo n'est pas partie. Réessayez, ou passez par WhatsApp.")}}}};
 $('cAdd').onclick=()=>{const n=$('cN').value.trim(),r=$('cR').value.trim(),t=$('cT').value.trim(),em=$('cE').value.trim();if(!n||(!t&&!em)){info('Écrivez au moins le prénom et un numéro ou une adresse mail.');return}S.contacts.push({n,r,t,e:em,aide:false});save('contacts');['cN','cR','cT','cE'].forEach(id=>$(id).value='');bravo(n+' est ajouté(e) !');draw()}};
 
+/* cadre photo */
+let frT=0,frUrls=[],frI=0,frWake=null;
+const frameStart=async()=>{const list=await dbAll('photos');if(!list.length){info("Il n'y a pas encore de photos. Touchez « Ajouter des photos » d'abord.");return false}
+ frUrls.forEach(u=>URL.revokeObjectURL(u));frUrls=list.map(p=>URL.createObjectURL(p.blob));frI=0;const a=$('fA'),b=$('fB');a.src=frUrls[0];a.classList.add('on');b.classList.remove('on');$('frame').classList.remove('hidden');
+ const clk=()=>{$('fClock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};clk();
+ clearInterval(frT);frT=setInterval(()=>{clk();if(frUrls.length<2)return;frI=(frI+1)%frUrls.length;const on=a.classList.contains('on')?a:b,off=on===a?b:a;off.src=frUrls[frI];off.classList.add('on');on.classList.remove('on')},8000);
+ try{frWake=await navigator.wakeLock.request('screen')}catch(e){}try{document.documentElement.requestFullscreen&&await document.documentElement.requestFullscreen()}catch(e){}return true};
+const frameStop=()=>{if($('frame').classList.contains('hidden'))return;clearInterval(frT);$('frame').classList.add('hidden');frUrls.forEach(u=>URL.revokeObjectURL(u));frUrls=[];try{frWake&&frWake.release()}catch(e){}frWake=null;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('frame').onclick=frameStop;document.addEventListener('keydown',e=>{if(!$('frame').classList.contains('hidden'))frameStop()});
+views.frame=el=>{el.innerHTML=`<p style="margin-top:0">Le cadre photo fait défiler vos photos en grand, une toutes les 8 secondes, comme un vrai cadre. Touchez l'écran pour l'arrêter.</p><div class="row"><button class="btn" id="frGo" style="background:#0ea5e9;min-height:70px;font-size:1.2rem">Lancer le cadre photo</button><label class="btn alt" style="margin:0">Ajouter des photos<input id="frIn" type="file" accept="image/*" multiple hidden></label></div><p class="sub" id="frN"></p><div class="card" style="margin-top:6px"><h2>La famille veut envoyer des photos ?</h2><p style="margin:0">Elle vous les envoie par WhatsApp ou par mail. Vous les enregistrez, puis vous touchez « Ajouter des photos » ici. Elles rejoignent aussi « Mes photos ».</p></div>`;
+ const count=async()=>{const n=(await dbAll('photos')).length;const x=$('frN');if(x)x.textContent=n?n+' photo'+(n>1?'s':'')+' dans le cadre.':'Pas encore de photos.'};count();
+ $('frGo').onclick=frameStart;
+ $('frIn').onchange=async e=>{let ok=0;for(const f of e.target.files){if(await dbPut('photos',{id:uid(),name:f.name,date:Date.now()+ok,blob:f}))ok++}e.target.value='';if(ok)bravo(ok>1?ok+' photos ajoutées !':'Photo ajoutée !');count()}};
+
+/* rappels */
+const REP={none:'Une seule fois',day:'Tous les jours',week:'Toutes les semaines'};
+const fmtWhen=t=>{const d=new Date(t),now=new Date(),tm=new Date(now);tm.setDate(now.getDate()+1);const h=d.getHours()+' h'+(d.getMinutes()?' '+String(d.getMinutes()).padStart(2,'0'):'');if(d.toDateString()===now.toDateString())return "aujourd'hui à "+h;if(d.toDateString()===tm.toDateString())return 'demain à '+h;return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+h};
+const saveRem=()=>{S.rem.sort((a,b)=>a.at-b.at);save('rem');const w=W.rem;if(w)views.rem(w.el.querySelector('.ac'))};
+const addRem=(txt,at,rep)=>{S.rem.push({id:uid(),txt,at,rep:rep||'none'});saveRem()};
+const pad=n=>String(n).padStart(2,'0');
+views.rem=el=>{const d=new Date(Date.now()+3600e3);el.innerHTML=`<div class="card"><label for="rT">De quoi je dois vous rappeler ?</label><input id="rT" type="text" placeholder="Par exemple : prendre mes cachets, appeler Julie"><div class="row" style="margin-top:6px"><div><label for="rD">Quel jour ?</label><input id="rD" type="date" value="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}"></div><div><label for="rH">À quelle heure ?</label><input id="rH" type="time" value="${pad(d.getHours())}:00"></div></div><label for="rR">Répéter ?</label><select id="rR" class="sel2">${Object.entries(REP).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn" id="rAdd" style="background:#f59e0b">Ajouter le rappel</button></div></div>
+<h2>Mes prochains rappels</h2><div class="list">${S.rem.length?S.rem.map(r=>`<div><span class="grow" style="font-size:1.15rem"><b>${esc(r.txt)}</b><br><span class="sub">${fmtWhen(r.at)}${r.rep!=='none'?' · '+REP[r.rep].toLowerCase():''}</span></span><button class="btn red" data-rx="${esc(r.id)}">Supprimer</button></div>`).join(''):'<div class="empty" style="display:block">Aucun rappel pour l\'instant.</div>'}</div>
+<p class="note">Clépo vous prévient en grand et à voix haute, tant que Clépo OS est ouvert. Vous pouvez aussi dire : « Bonjour Clépo, rappelle-moi d'appeler Julie demain à 10 heures ».</p>`;
+ $('rAdd').onclick=()=>{const t=$('rT').value.trim(),dv=$('rD').value,hv=$('rH').value;if(!t){info("Écrivez d'abord de quoi je dois vous rappeler.");return}if(!dv||!hv){info("Choisissez le jour et l'heure.");return}
+  const at=new Date(dv+'T'+hv).getTime();if(!isFinite(at)){info("La date n'est pas bonne. Réessayez.");return}if(at<Date.now()-60e3&&$('rR').value==='none'){info("Cette heure est déjà passée. Choisissez un autre moment.");return}addRem(t,at,$('rR').value);bravo('Rappel ajouté !')};
+ el.querySelector('.list').onclick=async e=>{const b=e.target.closest('[data-rx]');if(!b)return;const r=S.rem.find(x=>x.id===b.dataset.rx);if(r&&await ask('Supprimer le rappel « '+r.txt+' » ?',[{t:'Oui, supprimer',c:'red',v:1},{t:'Non',c:'alt',v:0}])){S.rem=S.rem.filter(x=>x!==r);saveRem()}}};
+let remCur=null,remSay=0,remN=0;
+const remShow=r=>{remCur=r;remN=0;$('remTxt').textContent=r.txt;$('remAlert').classList.remove('hidden');const talk=()=>{if(!remCur)return;remN++;try{beep()}catch(e){}say('Rappel : '+remCur.txt+'.');if(remN<3)remSay=setTimeout(talk,60000)};clearTimeout(remSay);talk()};
+const remDone=snooze=>{const r=remCur;if(!r)return;clearTimeout(remSay);remCur=null;$('remAlert').classList.add('hidden');
+ if(snooze)r.at=Date.now()+600e3;else if(r.rep==='day'||r.rep==='week'){const step=r.rep==='day'?864e5:6048e5;while(r.at<=Date.now())r.at+=step}else S.rem=S.rem.filter(x=>x!==r);saveRem()};
+$('remOk').onclick=()=>remDone(false);$('remLater').onclick=()=>{remDone(true);bravo('Je vous le redis dans 10 minutes.')};
+const remTick=()=>{if(remCur)return;const now=Date.now();const r=S.rem.find(x=>x.at<=now);if(r)remShow(r)};setInterval(remTick,15000);setTimeout(remTick,3000);
+
+/* lettres faciles */
+const LETTERS=[
+ {k:'resil',t:'Résilier un abonnement',obj:'Résiliation de mon contrat',f:[['dest','À qui ? (ex. : Orange, mon assurance)'],['ref','Mon numéro de client ou de contrat']],
+  b:d=>`Par la présente, je vous demande de résilier mon contrat n° ${d.ref}.\n\nMerci de me confirmer par écrit la date de fin de ce contrat et, s'il y a lieu, de me rembourser les sommes déjà payées pour la période qui suit cette date.`},
+ {k:'fact',t:'Contester une facture',obj:'Contestation de facture',f:[['dest','À qui ?'],['ref','Mon numéro de client'],['fact','Le numéro ou la date de la facture'],['why','Ce qui ne va pas, en quelques mots']],
+  b:d=>`Je conteste la facture ${d.fact} (client n° ${d.ref}).\n\nEn effet : ${d.why}.\n\nJe vous demande de bien vouloir vérifier cette facture, de la corriger et, s'il y a lieu, de me rembourser la somme payée en trop.`},
+ {k:'remb',t:'Demander un remboursement',obj:'Demande de remboursement',f:[['dest','À qui ?'],['ref','Mon numéro de client'],['what','Ce qui doit être remboursé'],['amount','Le montant, en euros']],
+  b:d=>`Je vous demande le remboursement de la somme de ${d.amount} euros, concernant : ${d.what} (client n° ${d.ref}).\n\nMerci de procéder à ce remboursement dans les meilleurs délais et de me le confirmer par écrit.`},
+ {k:'addr',t:"Signaler un changement d'adresse",obj:"Changement d'adresse",f:[['dest','À qui ? (ex. : ma banque, ma caisse de retraite)'],['ref','Mon numéro de client ou de dossier'],['newaddr','Ma nouvelle adresse'],['when','La date du changement']],
+  b:d=>`Je vous informe de mon changement d'adresse à partir du ${d.when}.\n\nMa nouvelle adresse est : ${d.newaddr}.\n\nMerci de mettre à jour mon dossier n° ${d.ref} et de m'envoyer désormais tous vos courriers à cette adresse.`},
+ {k:'doc',t:'Demander un document',obj:'Demande de document',f:[['dest','À qui ?'],['ref','Mon numéro de client ou de dossier'],['docname','Le document dont j\'ai besoin (ex. : une attestation)']],
+  b:d=>`Je vous serais reconnaissant(e) de bien vouloir m'adresser le document suivant : ${d.docname} (dossier n° ${d.ref}).\n\nJe vous remercie par avance.`}];
+let curLetter=null;
+views.letter=el=>{if(!curLetter){el.innerHTML=`<p style="margin-top:0">Quelle lettre voulez-vous écrire ?</p><div class="lesson">${LETTERS.map(l=>`<button data-lt="${l.k}">${l.t}</button>`).join('')}</div>`;el.onclick=e=>{const b=e.target.closest('[data-lt]');if(b){curLetter=LETTERS.find(l=>l.k===b.dataset.lt);views.letter(el)}};return}
+ const L=curLetter,me=S.me;el.onclick=null;
+ el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn alt" id="ltBack">← Choisir une autre lettre</button></div><h2>${L.t}</h2>
+<div class="card"><h2>Vous</h2><label for="lNom">Votre prénom et nom</label><input id="lNom" type="text" value="${esc(me.nom)}"><label for="lAdr">Votre adresse</label><input id="lAdr" type="text" value="${esc(me.adr)}" placeholder="Numéro, rue, code postal, ville"><label for="lVille">Votre ville (pour « Fait à »)</label><input id="lVille" type="text" value="${esc(me.ville)}"></div>
+<div class="card">${L.f.map(([k,t])=>`<label for="lf_${k}">${t}</label><input id="lf_${k}" type="text" data-lf="${k}">`).join('')}<div class="row" style="margin-top:14px"><button class="btn green" id="ltGo">Écrire ma lettre</button></div></div><div id="ltRes"></div>`;
+ $('ltBack').onclick=()=>{curLetter=null;views.letter(el)};
+ $('ltGo').onclick=()=>{const d={};let miss=false;el.querySelectorAll('[data-lf]').forEach(i=>{d[i.dataset.lf]=i.value.trim();if(!d[i.dataset.lf])miss=true});S.me={nom:$('lNom').value.trim(),adr:$('lAdr').value.trim(),ville:$('lVille').value.trim()};save('me');
+  if(miss||!S.me.nom){info('Remplissez toutes les cases, et votre nom.');return}
+  const today=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const txt=`${S.me.nom}\n${S.me.adr}\n\n${d.dest}\n\n${S.me.ville?'À '+S.me.ville+', le ':'Le '}${today}\n\nObjet : ${L.obj}\n\nMadame, Monsieur,\n\n${L.b(d)}\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n${S.me.nom}`;
+  $('ltRes').innerHTML=`<div class="letter" id="letterOut">${esc(txt)}</div><div class="row" style="margin-top:12px"><button class="btn" id="ltPrint">Imprimer</button><button class="btn alt" id="ltCopy">Copier</button><button class="btn alt" id="ltRead">Écouter</button><button class="btn alt" id="ltSave">Ranger dans Mes documents</button></div><p class="sub">Laissez de la place en bas pour signer à la main. Pour une résiliation ou une réclamation importante, envoyez-la en lettre recommandée avec accusé de réception : on peut le faire à La Poste ou sur laposte.fr.</p>`;
+  $('ltPrint').onclick=()=>window.print();$('ltRead').onclick=()=>say(L.b(d));
+  $('ltCopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);bravo('Lettre copiée !')}catch(e){info("Je n'arrive pas à copier ici. Utilisez plutôt Imprimer ou Ranger.")}};
+  $('ltSave').onclick=async()=>{const ok=await dbPut('docs',{id:uid(),name:L.t+' — '+today+'.txt',type:'text/plain',size:txt.length,date:Date.now(),blob:new Blob([txt],{type:'text/plain'})});ok?bravo('Lettre rangée dans Mes documents !'):info("Impossible de la ranger sur cet appareil.")};
+  $('ltRes').scrollIntoView({behavior:'smooth'})}};
+
 /* courrier */
 const MAILS=[['Gmail','https://mail.google.com'],['Outlook / Hotmail','https://outlook.live.com/mail/'],['Orange','https://messagerie.orange.fr'],['SFR','https://webmail.sfr.fr'],['Free','https://webmail.free.fr'],['La Poste','https://www.laposte.net'],['Yahoo','https://mail.yahoo.com']];
 views.mail=el=>{const mine=S.mailbox;el.innerHTML=`${mine?`<div class="card"><h2>Ma boîte mail</h2><a class="btn" style="min-height:70px;font-size:1.2rem" href="${esc(mine[1])}" target="_blank" rel="noopener">Ouvrir mes mails (${esc(mine[0])})</a></div>`:''}
@@ -483,7 +567,7 @@ bigmode(z){z.innerHTML=`<h2>Vous lisez mal ? Il y a un bouton pour ça.</h2><p>E
 const h=()=>{b.removeEventListener('click',h);bravo('Bravo, vous avez trouvé !');markDone('bigmode')};b.addEventListener('click',h)}};
 
 /* aide */
-const helps=[['Ouvrir une application','Touchez une des grandes icônes sur le bureau. Une fenêtre s\'ouvre.'],['Fermer une fenêtre','Touchez le bouton rouge Fermer, en haut à droite de la fenêtre.'],['Retrouver une fenêtre cachée','Regardez la barre en bas de l\'écran : chaque fenêtre ouverte y a son bouton. Touchez-le.'],['Tout voir en gros','Touchez le bouton jaune « Tout en gros » en bas de l\'écran.'],['Chercher sur Internet','Ouvrez Internet, écrivez votre question, puis touchez Chercher sur Google.'],['Un message bizarre ?','Ouvrez Vérifier un message et collez le message. Clépo vous dit si c\'est une arnaque.'],['Parler à Clépo','Touchez le micro violet en bas de l\'écran, attendez le petit bip, puis parlez. Par exemple : quelle heure est-il ?'],['En cas de souci','Touchez le bouton rouge « À l\'aide ». Il appelle votre aidant, ou les numéros d\'urgence.'],['Lire mes mails','Ouvrez Mon courrier, puis touchez votre messagerie.'],['Voir mieux','Ouvrez Confort : texte plus gros, contraste fort, ou mode nuit plus doux pour les yeux.']];
+const helps=[['Ouvrir une application','Touchez une des grandes icônes sur le bureau. Une fenêtre s\'ouvre.'],['Fermer une fenêtre','Touchez le bouton rouge Fermer, en haut à droite de la fenêtre.'],['Retrouver une fenêtre cachée','Regardez la barre en bas de l\'écran : chaque fenêtre ouverte y a son bouton. Touchez-le.'],['Tout voir en gros','Touchez le bouton jaune « Tout en gros » en bas de l\'écran.'],['Chercher sur Internet','Ouvrez Internet, écrivez votre question, puis touchez Chercher sur Google.'],['Un message bizarre ?','Ouvrez Vérifier un message et collez le message. Clépo vous dit si c\'est une arnaque.'],['Parler à Clépo','Touchez le micro violet en bas de l\'écran, attendez le petit bip, puis parlez. Par exemple : quelle heure est-il ?'],['En cas de souci','Touchez le bouton rouge « À l\'aide ». Il appelle votre aidant, ou les numéros d\'urgence.'],['Lire mes mails','Ouvrez Mon courrier, puis touchez votre messagerie.'],['Le cadre photo','Ouvrez Cadre photo et touchez Lancer : vos photos défilent en grand. Touchez l\'écran pour arrêter.'],['Ne rien oublier','Ouvrez Mes rappels, écrivez la chose, le jour et l\'heure. Clépo vous prévient en grand et à voix haute.'],['Écrire une lettre','Ouvrez Lettres faciles, choisissez la lettre, remplissez les cases : elle s\'écrit toute seule.'],['Voir mieux','Ouvrez Confort : texte plus gros, contraste fort, ou mode nuit plus doux pour les yeux.']];
 views.help=el=>{el.innerHTML=helps.map(h=>`<div class="card"><h2>${h[0]}</h2><p style="margin:0">${h[1]}</p><div class="row" style="margin-top:10px"><button class="btn alt" data-say="${esc(h[1])}">Écouter</button></div></div>`).join('')+`<p class="note">Clépo OS protège vos données et vous aide à repérer les arnaques. Il ne remplace pas l'antivirus de l'ordinateur.</p>`};
 
 /* réglages */
@@ -543,9 +627,9 @@ function onWake(t){const n=norm(t),m=n.match(WAKE);if(!m)return;backoff=500;cons
 let lastReply='';
 function reply(text,after){lastReply=text;setMe(text);setState('speak');stopRec();say(text,()=>{if(vox.state==='speak')setState('idle');if(after)after();else resumeWake(700)})}
 const findTop=()=>{let best=null,bz=-1;for(const k in W){const el=W[k].el;if(!el.classList.contains('hidden')&&+el.style.zIndex>bz){bz=+el.style.zIndex;best=k}}return best};
-const APPW=[['sos',/a l aide|au secours|urgence/],['conf',/confort|contraste|couleur|lumiere/],['web',/internet|google|navigateur|\bweb\b/],['photo',/photo|image/],['fam',/famille|proche|contact|repertoire/],['doc',/document|papier|fichier/],['note',/carnet|\bnotes?\b|bloc note/],['secu',/arnaque|securite|verifi/],['mail',/courrier|\bmails?\b|messagerie|boite mail|e mail/],['learn',/apprend|lecon|cours/],['help',/\baide\b/],['set',/reglage|parametre/]];
+const APPW=[['sos',/a l aide|au secours|urgence/],['frame',/cadre photo|diaporama/],['rem',/rappel/],['letter',/lettre/],['conf',/confort|contraste|couleur|lumiere/],['web',/internet|google|navigateur|\bweb\b/],['photo',/photo|image/],['fam',/famille|proche|contact|repertoire/],['doc',/document|papier|fichier/],['note',/carnet|\bnotes?\b|bloc note/],['secu',/arnaque|securite|verifi/],['mail',/courrier|\bmails?\b|messagerie|boite mail|e mail/],['learn',/apprend|lecon|cours/],['help',/\baide\b/],['set',/reglage|parametre/]];
 const appIn=n=>{for(const[k,re]of APPW)if(re.test(n))return k;return null};
-const sayList="Vous pouvez me dire par exemple : ouvre mes photos. Quelle heure est-il ? Appelle Julie. Cherche la recette de la truffade. Note : acheter du pain. Lis-moi la fenêtre. Ouvre mes mails. Mode nuit. Ou bien : tout en gros. En cas de souci, dites : à l'aide.";
+const sayList="Vous pouvez me dire par exemple : ouvre mes photos. Quelle heure est-il ? Appelle Julie. Cherche la recette de la truffade. Note : acheter du pain. Lis-moi la fenêtre. Ouvre mes mails. Rappelle-moi d'appeler Julie demain à 10 heures. Lance le cadre photo. Mode nuit. Ou bien : tout en gros. En cas de souci, dites : à l'aide.";
 function handle(raw){raw=String(raw).trim();if(!raw)return;showVox();setAct('');setYou('« '+raw+' »');setState('think');const n=norm(raw);let m;
  if(/^(stop|arrete|tais toi|silence|chut|ca suffit)/.test(n)){hush();setState('idle');setMe("D'accord, je me tais.");resumeWake(700);return}
  if(/quelle heure|l heure|il est quelle heure/.test(n)){const d=new Date(),mn=d.getMinutes();return reply('Il est '+d.getHours()+' heure'+(d.getHours()>1?'s':'')+(mn?' '+mn:' pile')+'.')}
@@ -574,6 +658,17 @@ function handle(raw){raw=String(raw).trim();if(!raw)return;showVox();setAct('');
  if(/parle (plus )?(lentement|doucement|moins vite)|moins vite/.test(n)){const i=Math.max(0,RATES.findIndex(x=>x[0]===V.rate)-1);V.rate=RATES[i][0];store.set('vrate2',V.rate);syncVoxUI();return reply("D'accord, je parle plus lentement.")}
  if(/parle (plus )?vite|plus rapide|accelere/.test(n)){const i=Math.min(RATES.length-1,RATES.findIndex(x=>x[0]===V.rate)+1);V.rate=RATES[i][0];store.set('vrate2',V.rate);syncVoxUI();return reply("D'accord, je parle un peu plus vite.")}
  if(/sois patient|attends? que je finisse|laisse moi (le temps|finir)|tu me coupes/.test(n)){V.listen='patiente';store.set('vlisten',V.listen);syncVoxUI();return reply("D'accord, je vous laisse tout votre temps pour parler.")}
+ if(/cadre photo|diaporama|fais defiler (mes )?photos/.test(n)&&!/^ferme/.test(n)){frameStart().then(ok=>{if(ok)reply('Voici vos photos. Touchez l\'écran pour arrêter.')});setMe('');return}
+ if(/^(rappelle|fais moi penser|n oublie pas)/.test(n)){const low=raw.toLowerCase().replace(/[’'-]/g,' ').replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim();
+  const DAY='aujourd hui|demain|apr[eè]s demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche';
+  const TIME='(\\d{1,2})\\s*(?:h|heures?)\\s*(\\d{1,2})?';
+  let mm=low.match(new RegExp('^(?:rappelle(?: moi)?|fais moi penser|n oublie pas de me rappeler)\\s+(?:de |d |que |qu |à |a )?(.+?)\\s+(?:('+DAY+')\\s+)?(?:à |a |vers )?'+TIME+'$')),what,day,hh,mi;
+  if(mm){what=mm[1];day=mm[2];hh=mm[3];mi=mm[4]}else{mm=low.match(new RegExp('^(?:rappelle(?: moi)?|fais moi penser|n oublie pas de me rappeler)\\s+(?:('+DAY+')\\s+)?(?:à |a |vers )?'+TIME+'\\s+(?:de |d |que |qu )?(.+)$'));if(mm){day=mm[1];hh=mm[2];mi=mm[3];what=mm[4]}}
+  if(!mm||!what||+hh>23||(mi&&+mi>59)){openWin('rem');return reply("Je n'ai pas tout compris. Dites par exemple : rappelle-moi d'appeler Julie demain à 10 heures. Ou remplissez les cases.")}
+  what=what.replace(/^(de |d )/,'').replace(/\s+(aujourd hui|demain)$/,'').trim();const rawN=raw.replace(/[’'-]/g,' ').replace(/[.,!?]/g,' ').replace(/\s+/g,' ').trim(),ix=rawN.toLowerCase().indexOf(what);if(ix>=0)what=rawN.slice(ix,ix+what.length);
+  const t=new Date();t.setSeconds(0,0);t.setHours(+hh,+(mi||0));const DN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  if(day==='demain')t.setDate(t.getDate()+1);else if(day&&/s demain/.test(day))t.setDate(t.getDate()+2);else if(day&&DN.includes(day)){let k=(DN.indexOf(day)-t.getDay()+7)%7;if(k===0&&t.getTime()<=Date.now())k=7;t.setDate(t.getDate()+k)}else if(t.getTime()<=Date.now())t.setDate(t.getDate()+1);
+  const txt2=what.charAt(0).toUpperCase()+what.slice(1);addRem(txt2,t.getTime(),'none');return reply("C'est noté. Je vous rappellerai "+fmtWhen(t.getTime())+' : '+what+'.')}
  if(/tres gros|encore plus gros|encore plus grand/.test(n)){setSize(2);return reply('Voilà, tout est en très gros.')}
  if(/mode nuit|plus doux|baisse la lumiere|moins de lumiere|ca m eblouit/.test(n)){setTheme('night');return reply("J'ai mis l'écran en mode nuit, plus doux pour les yeux.")}
  if(/contraste/.test(n)&&!/^ouvre/.test(n)){setTheme('contrast');return reply("J'ai mis le contraste fort.")}
