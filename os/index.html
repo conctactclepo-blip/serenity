@@ -58,6 +58,7 @@ h1,h2,.ttl{font-family:Outfit,system-ui,sans-serif}
 #hello .t{font:800 3.6rem/1 Outfit,sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 #hello .d{color:var(--soft);text-transform:capitalize;margin:4px 0 14px}
 #hello p{margin:0 0 14px;font-size:1.05rem}
+#hello .beta{font-size:.8rem;font-weight:700;color:#7a3e00;background:#ffe9b8;border-radius:12px;padding:8px 12px;margin-bottom:12px;line-height:1.35}#hello .beta a{color:#7a3e00}
 /* barre des tâches */
 #bar{position:fixed;left:0;right:0;bottom:0;height:var(--tb);z-index:80;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-top:1px solid #ffffff55}
 #startBtn{height:58px;padding:0 18px 0 12px;border-radius:18px;border:1px solid #ffffff22;background:#0C0E17;color:#fff;display:flex;align-items:center;gap:10px;font:700 1.05rem Outfit,sans-serif;box-shadow:0 8px 20px -8px #7b4dffaa}
@@ -96,6 +97,7 @@ h1,h2,.ttl{font-family:Outfit,system-ui,sans-serif}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 input[type=text],input[type=tel],input[type=email],input[type=password],textarea{width:100%;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px;font-size:1.05rem;min-height:56px}
 textarea{min-height:200px;resize:vertical}
+select.sel{width:100%;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;font-size:1rem;min-height:56px}
 label{font-weight:700;display:block;margin:10px 0 6px}
 h2{font-size:1.35rem;margin:0 0 10px}
 .fav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
@@ -181,7 +183,7 @@ h2{font-size:1.35rem;margin:0 0 10px}
 </div>
 
 <div id="desk">
-  <div id="hello"><div class="t" id="hClock">--:--</div><div class="d" id="hDate"></div><p id="hMsg">Bonjour !</p><div class="row"><button class="btn" data-open="learn">Apprendre l'ordinateur</button><button class="btn sos" data-open="sos">À l'aide</button></div></div>
+  <div id="hello"><div class="beta">Version de test · Clépo OS avance petit à petit. <a href="https://github.com/conctactclepo-blip/serenity/issues/new?title=Clépo%20OS%20%3A%20" target="_blank" rel="noopener">Donner mon avis</a></div><div class="t" id="hClock">--:--</div><div class="d" id="hDate"></div><p id="hMsg">Bonjour !</p><div class="row"><button class="btn" data-open="learn">Apprendre l'ordinateur</button><button class="btn sos" data-open="sos">À l'aide</button></div></div>
   <div id="icons"></div>
 </div>
 
@@ -204,7 +206,7 @@ h2{font-size:1.35rem;margin:0 0 10px}
   <div id="orb"><canvas id="orbC" width="192" height="192" aria-hidden="true"></canvas></div>
   <div id="voxTxt"><div id="voxYou" aria-live="polite"></div><div id="voxMe" aria-live="polite">Bonjour ! Touchez le micro et parlez-moi.</div><div id="voxAct" class="row"></div>
     <form id="voxForm" class="row" autocomplete="off"><input id="voxIn" type="text" placeholder="Ou écrivez votre demande ici" aria-label="Écrire à Clépo"><button class="btn" type="submit">Envoyer</button></form>
-    <div class="row vopt"><button class="btn alt" id="voxWake" type="button"></button><button class="btn alt" id="voxRate" type="button"></button><button class="btn alt" id="voxAgain" type="button">Répéter</button></div>
+    <div class="row vopt"><button class="btn alt" id="voxWake" type="button"></button><button class="btn alt" id="voxRate" type="button"></button><button class="btn alt" id="voxListen" type="button"></button><button class="btn alt" id="voxAgain" type="button">Répéter</button></div>
   </div>
   <button class="wb" id="voxX" type="button" aria-label="Fermer Clépo">✕</button>
 </div>
@@ -238,13 +240,24 @@ const human=b=>b>1e9?(b/1e9).toFixed(1)+' Go':b>1e6?(b/1e6).toFixed(1)+' Mo':Mat
 /* dialogue, voix, bravo */
 const ask=(msg,btns)=>new Promise(res=>{$('dlgMsg').textContent=msg;$('dlgBtns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('');$('dlg').classList.remove('hidden');$('dlgBtns').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;$('dlg').classList.add('hidden');res(btns[i].v)}});
 const info=msg=>ask(msg,[{t:"D'accord",v:1}]);
-const V={rate:store.get('vrate',1),wake:store.get('wake',false)};let frVoice=null,sayId=0,sayBusy=false;
-const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(!vs.length)return;const rk=v=>(/natural|neural|online/i.test(v.name)?0:/google/i.test(v.name)?1:/microsoft|amelie|amélie|thomas|audrey|aurelie|denise|henri/i.test(v.name)?2:3)+(/fr[-_]FR/i.test(v.lang)?0:.5);frVoice=vs.slice().sort((a,b)=>rk(a)-rk(b))[0]}catch(e){}};
+const RATES=[[.75,'très lente'],[.85,'lente'],[.92,'normale'],[1.05,'rapide']];
+const LISTEN=[['rapide',1100,'rapide'],['normale',1900,'normale'],['patiente',3200,'patiente']];
+const V={rate:store.get('vrate2',.92),wake:store.get('wake',false),listen:store.get('vlisten','normale'),gender:store.get('vgender','homme'),vname:store.get('vname','')};
+if(!RATES.some(x=>x[0]===V.rate))V.rate=.92;if(!LISTEN.some(x=>x[0]===V.listen))V.listen='normale';
+let frVoice=null,sayId=0,sayBusy=false;
+const MALE=/henri|r[eé]my|paul|thomas|claude|antoine|j[eé]r[oô]me|yves|g[eé]rard|fabrice|mathieu|nicolas|alain|louis|lucien|maxime|daniel|\bmale\b|homme|x-frd|x-frb|x-vlf/i;
+const FEMALE=/denise|eloise|vivienne|am[eé]lie|audrey|aur[eé]lie|julie|hortense|marie|c[eé]line|brigitte|coralie|jacqueline|jos[eé]phine|yvette|female|femme|x-frc|x-fra|google fran/i;
+const voiceList=()=>{try{return speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang))}catch(e){return[]}};
+const isMale=v=>MALE.test(v.name)&&!FEMALE.test(v.name);
+const isNatural=v=>/natural|neural|online|premium|enhanced/i.test(v.name);
+const pickVoice=()=>{const vs=voiceList();if(!vs.length)return;const want=V.vname&&vs.find(v=>v.name===V.vname);if(want){frVoice=want;return}
+ const rk=v=>(V.gender==='homme'?(isMale(v)?0:5):(FEMALE.test(v.name)?0:5))+(isNatural(v)?0:3)+(/fr[-_]FR/i.test(v.lang)?0:.5)+(/google/i.test(v.name)?.3:0);
+ frVoice=vs.slice().sort((a,b)=>rk(a)-rk(b))[0]};
 try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
 const say=(txt,done)=>{const id=++sayId;const fin=()=>{if(id!==sayId)return;sayBusy=false;if(done)done();else if(typeof resumeWake==='function')resumeWake(700)};
  if(!('speechSynthesis' in window)){fin();return}
- try{if(typeof stopWakeOnly==='function')stopWakeOnly();speechSynthesis.cancel();const parts=(String(txt).match(/[^.!?;\n]+[.!?;\n]*/g)||[]).map(s=>s.trim()).filter(Boolean);if(!parts.length){fin();return}sayBusy=true;let i=0;
-  const next=()=>{if(id!==sayId)return;if(i>=parts.length)return fin();const p=parts[i++];let ok=false,g=0;const go=()=>{if(ok)return;ok=true;clearTimeout(g);next()};try{const u=new SpeechSynthesisUtterance(p);u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=Math.max(.6,Math.min(1.4,V.rate*.95));u.onend=go;u.onerror=go;g=setTimeout(go,p.length*120+4000);speechSynthesis.speak(u)}catch(e){go()}};
+ try{if(typeof stopWakeOnly==='function')stopWakeOnly();speechSynthesis.cancel();if(!frVoice)pickVoice();const parts=(String(txt).match(/[^.!?;\n]+[.!?;\n]*/g)||[]).map(s=>s.trim()).filter(Boolean);if(!parts.length){fin();return}sayBusy=true;let i=0;
+  const next=()=>{if(id!==sayId)return;if(i>=parts.length)return fin();const p=parts[i++];let ok=false,g=0;const go=()=>{if(ok)return;ok=true;clearTimeout(g);setTimeout(next,i<parts.length?220:0)};try{const u=new SpeechSynthesisUtterance(p);u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=V.rate;u.pitch=1;u.onend=go;u.onerror=go;g=setTimeout(go,p.length*140/V.rate+4000);speechSynthesis.speak(u)}catch(e){go()}};
   setTimeout(next,80)}catch(e){fin()}};
 let tt;const bravo=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300)},2600)};
 
@@ -429,9 +442,20 @@ el.innerHTML=`${h?`<a class="btn sos" style="width:100%;min-height:96px;font-siz
 views.conf=el=>{const c=S.conf;el.innerHTML=`<div class="card"><h2>Taille du texte</h2><div class="row" id="cfSize">${['Normal','Gros','Très gros'].map((t,i)=>`<button class="btn ${c.size===i?'':'alt'}" data-sz="${i}" aria-pressed="${c.size===i}">${t}</button>`).join('')}</div></div>
 <div class="card"><h2>Couleurs de l'écran</h2><div class="row" id="cfTheme">${[['normal','Normal'],['contrast','Contraste fort'],['night','Nuit, plus doux']].map(([k,t])=>`<button class="btn ${c.theme===k?'':'alt'}" data-th="${k}" aria-pressed="${c.theme===k}">${t}</button>`).join('')}</div></div>
 <div class="card"><h2>Lire les boutons à voix haute</h2><p class="sub" style="margin-top:0">Quand vous touchez un bouton, Clépo dit son nom.</p><button class="btn ${c.readBtns?'green':'alt'}" id="cfRead" aria-pressed="${c.readBtns}">${c.readBtns?'Activé':'Désactivé'}</button></div>
-<div class="card"><h2>La voix de Clépo</h2><div class="row" id="cfRate">${[[.8,'Lente'],[1,'Normale'],[1.2,'Rapide']].map(([r,t])=>`<button class="btn ${V.rate===r?'':'alt'}" data-rt="${r}" aria-pressed="${V.rate===r}">${t}</button>`).join('')}</div></div>`;
-el.onclick=e=>{const sz=e.target.closest('[data-sz]'),th=e.target.closest('[data-th]'),rt=e.target.closest('[data-rt]');
- if(sz)setSize(+sz.dataset.sz);else if(th)setTheme(th.dataset.th);else if(e.target.closest('#cfRead')){c.readBtns=!c.readBtns;applyConf()}else if(rt){V.rate=+rt.dataset.rt;store.set('vrate',V.rate);if(typeof syncVoxUI==='function')syncVoxUI();say('Voici ma voix.')}else return;views.conf(el)}};
+<div class="card"><h2>La voix de Clépo</h2><div class="row">${[['homme',"Voix d'homme"],['femme','Voix de femme']].map(([g,t])=>`<button class="btn ${V.gender===g&&!V.vname?'':'alt'}" data-gd="${g}">${t}</button>`).join('')}</div>
+<label for="cfVoice">Ou choisissez une voix précise</label><select id="cfVoice" class="sel"><option value="">Automatique (la plus naturelle)</option>${voiceList().map(v=>`<option value="${esc(v.name)}" ${V.vname===v.name?'selected':''}>${esc(v.name)}${isMale(v)?' · homme':FEMALE.test(v.name)?' · femme':''}${isNatural(v)?' · naturelle':''}</option>`).join('')}</select>
+<div class="row" style="margin-top:10px"><button class="btn green" id="cfTest">Écouter la voix</button></div>
+<p class="sub">${frVoice?'Voix utilisée : <b>'+esc(frVoice.name)+'</b>.':''} Les voix dépendent de l'ordinateur. La plus humaine, une voix d'homme appelée Henri, se trouve dans Microsoft Edge.</p></div>
+<div class="card"><h2>Vitesse de parole de Clépo</h2><div class="row">${RATES.map(([r,t])=>`<button class="btn ${V.rate===r?'':'alt'}" data-rt="${r}" aria-pressed="${V.rate===r}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>
+<div class="card"><h2>Comment vous parlez</h2><p class="sub" style="margin-top:0">Clépo attend que vous ayez fini avant de répondre. Si vous parlez doucement, avec des pauses, choisissez « Patiente ».</p><div class="row">${LISTEN.map(([k,ms,t])=>`<button class="btn ${V.listen===k?'':'alt'}" data-ls="${k}" aria-pressed="${V.listen===k}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div></div>`;
+$('cfVoice').onchange=e=>{V.vname=e.target.value;store.set('vname',V.vname);frVoice=null;pickVoice();say('Bonjour, je suis Clépo. Voici ma voix.');views.conf(el)};
+el.onclick=e=>{const sz=e.target.closest('[data-sz]'),th=e.target.closest('[data-th]'),rt=e.target.closest('[data-rt]'),gd=e.target.closest('[data-gd]'),ls=e.target.closest('[data-ls]');
+ if(e.target.closest('#cfTest')){say('Bonjour, je suis Clépo. Je suis là pour vous aider, à votre rythme.');return}
+ if(sz)setSize(+sz.dataset.sz);else if(th)setTheme(th.dataset.th);else if(e.target.closest('#cfRead')){c.readBtns=!c.readBtns;applyConf()}
+ else if(rt){V.rate=+rt.dataset.rt;store.set('vrate2',V.rate);say('Voici ma vitesse.')}
+ else if(gd){V.gender=gd.dataset.gd;V.vname='';store.set('vgender',V.gender);store.set('vname','');frVoice=null;pickVoice();say('Bonjour, je suis Clépo.')}
+ else if(ls){V.listen=ls.dataset.ls;store.set('vlisten',V.listen);say(V.listen==='patiente'?'Prenez votre temps, je vous attends.':'C\'est noté.')}
+ else return;if(typeof syncVoxUI==='function')syncVoxUI();views.conf(el)}};
 document.addEventListener('click',e=>{if(!S.conf.readBtns)return;const b=e.target.closest('button,a');if(!b||b.closest('[data-say]')||b.id==='micBtn'||b.closest('#vox'))return;const t=(b.getAttribute('aria-label')||b.innerText||'').replace(/\s+/g,' ').trim().slice(0,60);if(t)say(t)});
 
 /* carnet */
@@ -501,10 +525,12 @@ function stopRec(){clearTimeout(restartT);if(rec){const r=rec;rec=null;r.onend=n
 function stopWakeOnly(){if(recMode==='wake')stopRec();clearTimeout(restartT)}
 function resumeWake(d){clearTimeout(restartT);if(!SR||!V.wake||wakePaused||document.hidden)return;restartT=setTimeout(()=>{if(!rec&&!sayBusy&&vox.state!=='listen')startRec('wake');else if(!rec)resumeWake(1500)},d||300)}
 function startRec(mode){stopRec();if(!SR)return false;let r;try{r=new SR()}catch(e){return false}
- rec=r;recMode=mode;r.lang='fr-FR';r.continuous=mode==='wake';r.interimResults=mode==='cmd';r.maxAlternatives=1;let finalTxt='',err='';
- r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){if(mode==='cmd')finalTxt+=' '+t;else onWake(t)}else live+=t}if(mode==='cmd'&&rec===r)setYou('« '+(finalTxt+' '+live).trim()+' »')};
+ rec=r;recMode=mode;r.lang='fr-FR';const ANDR=/Android/i.test(navigator.userAgent);r.continuous=mode==='wake'||(mode==='cmd'&&!ANDR);r.interimResults=mode==='cmd';r.maxAlternatives=1;let finalTxt='',lastLive='',err='',silT=0,capT=0;
+ const quiet=(LISTEN.find(x=>x[0]===V.listen)||LISTEN[1])[1];const arm=ms=>{clearTimeout(silT);silT=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}}},ms)};
+ if(mode==='cmd'){arm(8000);capT=setTimeout(()=>{if(rec===r){try{r.stop()}catch(e){}}},30000)}
+ r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){if(mode==='cmd')finalTxt+=' '+t;else onWake(t)}else live+=t}if(mode==='cmd'&&rec===r){lastLive=live;setYou('« '+(finalTxt+' '+live).trim()+' »');arm(quiet)}};
  r.onerror=e=>{err=e.error||'x'};
- r.onend=()=>{if(rec!==r)return;rec=null;recMode=null;
+ r.onend=()=>{clearTimeout(silT);clearTimeout(capT);if(rec!==r)return;rec=null;recMode=null;if(!finalTxt.trim()&&lastLive.trim())finalTxt=lastLive;
   if(err==='not-allowed'||err==='service-not-allowed'){if(mode==='wake'){wakePaused=true;return}setState('idle');setMe("Je n'ai pas le droit d'utiliser le micro. Touchez le petit cadenas à gauche de l'adresse, tout en haut, et autorisez le micro.");return}
   if(err==='audio-capture'){setState('idle');if(mode==='cmd'){setMe("Je ne trouve pas de micro. Vérifiez qu'il est bien branché.")}return}
   if(err==='network'){if(mode==='cmd'){setState('idle');setMe("Pour m'entendre, j'ai besoin d'Internet. Vérifiez la connexion, ou écrivez votre demande dans la case.")}backoff=Math.min(backoff*2,15000);resumeWake(backoff);return}
@@ -545,6 +571,9 @@ function handle(raw){raw=String(raw).trim();if(!raw)return;showVox();setAct('');
   if(!txt)return reply("Qu'est-ce que je dois noter ?",()=>startRec('cmd'));
   S.notes=(S.notes?S.notes.replace(/\s*$/,'')+'\n':'')+'• '+txt+' ('+new Date().toLocaleDateString('fr-FR')+')';save('notes');const ta=$('nT');if(ta)ta.value=S.notes;
   return reply("C'est noté dans votre carnet : "+txt+'.')}
+ if(/parle (plus )?(lentement|doucement|moins vite)|moins vite/.test(n)){const i=Math.max(0,RATES.findIndex(x=>x[0]===V.rate)-1);V.rate=RATES[i][0];store.set('vrate2',V.rate);syncVoxUI();return reply("D'accord, je parle plus lentement.")}
+ if(/parle (plus )?vite|plus rapide|accelere/.test(n)){const i=Math.min(RATES.length-1,RATES.findIndex(x=>x[0]===V.rate)+1);V.rate=RATES[i][0];store.set('vrate2',V.rate);syncVoxUI();return reply("D'accord, je parle un peu plus vite.")}
+ if(/sois patient|attends? que je finisse|laisse moi (le temps|finir)|tu me coupes/.test(n)){V.listen='patiente';store.set('vlisten',V.listen);syncVoxUI();return reply("D'accord, je vous laisse tout votre temps pour parler.")}
  if(/tres gros|encore plus gros|encore plus grand/.test(n)){setSize(2);return reply('Voilà, tout est en très gros.')}
  if(/mode nuit|plus doux|baisse la lumiere|moins de lumiere|ca m eblouit/.test(n)){setTheme('night');return reply("J'ai mis l'écran en mode nuit, plus doux pour les yeux.")}
  if(/contraste/.test(n)&&!/^ouvre/.test(n)){setTheme('contrast');return reply("J'ai mis le contraste fort.")}
@@ -566,10 +595,10 @@ $('micBtn').onclick=()=>{showVox();wakePaused=false;if(!SR){setState('idle');set
 $('voxForm').onsubmit=e=>{e.preventDefault();const v=$('voxIn').value;$('voxIn').value='';if(recMode==='cmd')stopRec();hush();handle(v)};
 $('voxX').onclick=hideVox;
 $('voxAgain').onclick=()=>{if(lastReply)reply(lastReply);else reply('Touchez le micro et parlez-moi.')};
-const RATES=[[.8,'lente'],[1,'normale'],[1.2,'rapide']];
-const syncVoxUI=()=>{$('voxWake').textContent='« Bonjour Clépo » : '+(V.wake?'activé':'désactivé');$('voxWake').setAttribute('aria-pressed',V.wake);$('wakeDot').classList.toggle('hidden',!(V.wake&&SR));const r=RATES.find(x=>x[0]===V.rate)||RATES[1];$('voxRate').textContent='Voix '+r[1]};
+const syncVoxUI=()=>{$('voxWake').textContent='« Bonjour Clépo » : '+(V.wake?'activé':'désactivé');$('voxWake').setAttribute('aria-pressed',V.wake);$('wakeDot').classList.toggle('hidden',!(V.wake&&SR));const r=RATES.find(x=>x[0]===V.rate)||RATES[2];$('voxRate').textContent='Voix '+r[1];const l=LISTEN.find(x=>x[0]===V.listen)||LISTEN[1];$('voxListen').textContent='Écoute '+l[2]};
 $('voxWake').onclick=()=>{V.wake=!V.wake;store.set('wake',V.wake);syncVoxUI();if(V.wake){if(!SR){setMe("L'écoute « Bonjour Clépo » marche avec Google Chrome ou Microsoft Edge.");return}wakePaused=false;setMe('Dites « Bonjour Clépo » quand vous voulez me parler. La pastille verte sur le micro montre que je vous écoute.');resumeWake(300)}else{stopWakeOnly();setMe("D'accord, je ne vous écoute que si vous touchez le micro.")}};
-$('voxRate').onclick=()=>{const i=(RATES.findIndex(x=>x[0]===V.rate)+1)%RATES.length;V.rate=RATES[i][0];store.set('vrate',V.rate);syncVoxUI();showVox();reply('Voici ma voix '+RATES[i][1]+'.')};
+$('voxListen').onclick=()=>{const i=(LISTEN.findIndex(x=>x[0]===V.listen)+1)%LISTEN.length;V.listen=LISTEN[i][0];store.set('vlisten',V.listen);syncVoxUI();showVox();reply(['D\'accord, je vous réponds dès que vous vous arrêtez.','D\'accord, je vous laisse le temps de parler.','D\'accord, je suis patient : prenez tout votre temps, je vous attends.'][i])};
+$('voxRate').onclick=()=>{const i=(RATES.findIndex(x=>x[0]===V.rate)+1)%RATES.length;V.rate=RATES[i][0];store.set('vrate2',V.rate);syncVoxUI();showVox();reply('Voici ma voix '+RATES[i][1]+'.')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWakeOnly();else resumeWake(500)});
 syncVoxUI();if(V.wake)resumeWake(1500);
 
