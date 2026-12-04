@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clépo OS</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%20112%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22k%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%228%22%20y1%3D%2210%22%20x2%3D%2272%22%20y2%3D%22110%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235B8CFF%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23B45BFF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF5BB0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%228%22%20y%3D%2210%22%20width%3D%2264%22%20height%3D%2252%22%20rx%3D%2214%22%20fill%3D%22url%28%23k%29%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2222%22%20width%3D%2248%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230C0E17%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2216%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.85%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2216%22%20r%3D%222.4%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2229%22%20width%3D%2222%22%20height%3D%225%22%20rx%3D%222.5%22%20fill%3D%22%233EF0C8%22/%3E%3Crect%20x%3D%2222%22%20y%3D%2239%22%20width%3D%2234%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22/%3E%3Cpath%20d%3D%22M40%2062v44%22%20stroke%3D%22url%28%23k%29%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M40%2084h14M40%2098h10%22%20stroke%3D%22url%28%23k%29%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE : chaleureux, rassurant, zéro jargon — un vrai ordinateur, mais qui parle comme un petit-fils patient
+   IDEA : un bureau d'ordinateur classique (fond d'écran, icônes, fenêtres, barre en bas, bouton Démarrer) en version géante
+   PICTURE : un fond d'écran Clépo en vagues bleu → violet → rose, avec l'horloge géante en verre dépoli
+   COLOUR and TYPE : dégradé Clépo, panneaux blancs en verre, tuiles vives ; Outfit pour les titres, Atkinson Hyperlegible pour lire
+   LAYOUT : bureau plein écran, icônes à gauche, horloge à droite, barre des tâches en bas ; fenêtres déplaçables, plein écran sur téléphone */
+:root{color-scheme:light dark;--fs:18px;
+--ink:light-dark(#15162a,#f1f2fa);--soft:light-dark(#5a5d78,#b3b6d0);--panel:light-dark(#ffffff,#171926);--card:light-dark(#f3f4fb,#212436);--line:light-dark(#e2e4f0,#30334a);
+--glass:light-dark(#ffffffb8,#14162399);--violet:#7b4dff;--blue:#2f6bff;--pink:#ff4f9a;--green:#14a06b;--orange:#ff8a1f;--red:#e5384f;--teal:#0aa5b8;
+--grad:linear-gradient(120deg,#2f6bff,#7b4dff 50%,#ff4f9a);--tb:78px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.big{--fs:25px;--tb:92px}
+:root.big body{text-transform:uppercase;letter-spacing:.02em}
+:root.huge{--fs:30px;--tb:100px}
+:root.hc{--ink:#000;--soft:#1d1d1d;--panel:#fff;--card:#fff;--line:#000;--glass:#fffffff2}
+:root.hc .card,:root.hc .btn.alt,:root.hc .task,:root.hc .tbtn,:root.hc .sgrid button,:root.hc .list>div,:root.hc .fav a,:root.hc .lesson button{border:2px solid #000}
+:root.hc #wall{filter:brightness(.4) saturate(.6)}
+:root.hc .ico{text-shadow:0 0 8px #000,0 0 3px #000}
+:root.night #wall{filter:brightness(.45) saturate(.8)}
+.btn.sos{background:#c81e3a}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{margin:0;color:var(--ink);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;height:100vh;background:#2f6bff}
+button,input,textarea,select{font:inherit;color:inherit;text-transform:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #ffd23f;outline-offset:3px;border-radius:12px}
+.hidden{display:none!important}
+h1,h2,.ttl{font-family:Outfit,system-ui,sans-serif}
+/* fond d'écran */
+#wall{position:fixed;inset:0;z-index:0}
+#wall svg{width:100%;height:100%;display:block}
+/* écran verrouillé */
+#lock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;text-align:center;color:#fff;padding:24px;background:#0000;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#lock .lockLogo{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;filter:drop-shadow(0 8px 24px #0005)}#lock .lockLogo span{font:800 2.4rem Outfit,sans-serif}
+#lock .t{font:800 clamp(80px,18vw,170px)/1 Outfit,sans-serif;text-shadow:0 8px 40px #0004}
+#lock .d{font-size:1.4rem;margin-top:6px;text-transform:capitalize}
+#lock .hello{font:600 1.7rem Outfit,sans-serif;margin:30px 0 18px}
+.pill{background:#fff;color:#3a2a8c;border:0;border-radius:999px;padding:18px 46px;font:700 1.3rem Outfit,sans-serif;box-shadow:0 14px 40px #0004;min-height:66px}
+#pinIn{width:170px;height:70px;text-align:center;font-size:2rem;letter-spacing:.4em;border-radius:18px;border:0;color:#3a2a8c;margin:10px 0}
+/* bureau */
+#desk{position:fixed;inset:0 0 var(--tb) 0;z-index:1;padding:22px}
+#icons{display:grid;grid-template-rows:repeat(auto-fill,minmax(128px,auto));grid-auto-flow:column;grid-auto-columns:128px;gap:10px;height:100%;width:max-content;max-width:60vw}
+.ico{border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;border-radius:20px;font-weight:700;font-size:.92rem;text-shadow:0 2px 8px #0007;line-height:1.2;text-align:center}
+.ico:hover,.ico:focus-visible{background:#ffffff2e}
+.ico span.sq{width:70px;height:70px;border-radius:22px;display:grid;place-items:center;box-shadow:inset 0 2px 0 #ffffff55,0 10px 22px -6px #0007}
+.ico svg{width:40px;height:40px}
+#hello{position:absolute;right:28px;top:26px;width:min(360px,40vw);background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:28px;padding:24px 26px;box-shadow:0 20px 60px -20px #0006;border:1px solid #ffffff55}
+#hello .t{font:800 3.6rem/1 Outfit,sans-serif;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hello .d{color:var(--soft);text-transform:capitalize;margin:4px 0 14px}
+#hello p{margin:0 0 14px;font-size:1.05rem}
+/* barre des tâches */
+#bar{position:fixed;left:0;right:0;bottom:0;height:var(--tb);z-index:80;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border-top:1px solid #ffffff55}
+#startBtn{height:58px;padding:0 18px 0 12px;border-radius:18px;border:1px solid #ffffff22;background:#0C0E17;color:#fff;display:flex;align-items:center;gap:10px;font:700 1.05rem Outfit,sans-serif;box-shadow:0 8px 20px -8px #7b4dffaa}
+#tasks{display:flex;gap:6px;flex:1;overflow-x:auto;padding:6px 2px}
+.task{height:54px;border:0;border-radius:16px;background:var(--card);display:flex;align-items:center;gap:8px;padding:0 14px 0 8px;font-weight:700;flex:none;border-bottom:4px solid transparent}
+.task.on{border-bottom-color:var(--violet)}
+.task i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center}.task svg{width:22px;height:22px}
+.tbtn{height:54px;border:0;border-radius:16px;background:var(--card);padding:0 14px;font-weight:700;display:flex;align-items:center;gap:8px;flex:none}
+#bigBtn{background:#ffd23f;color:#2a1f00;font:800 1.05rem Outfit,sans-serif}
+#bigBtn b{font-size:1.4em}
+.dot{width:12px;height:12px;border-radius:50%;background:#18c07a;box-shadow:0 0 0 4px #18c07a33}
+#clock{font:700 1.15rem Outfit,sans-serif;padding:0 6px;flex:none}
+/* menu démarrer */
+#start{position:fixed;left:14px;bottom:calc(var(--tb) + 12px);z-index:85;width:min(620px,calc(100vw - 28px));max-height:calc(100vh - var(--tb) - 30px);overflow:auto;background:var(--glass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border-radius:28px;padding:22px;box-shadow:0 30px 80px -20px #000a;border:1px solid #ffffff55}
+#start h2{margin:0 0 14px;font-size:1.5rem}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.sgrid button{border:0;border-radius:20px;padding:16px 12px;background:var(--panel);display:flex;align-items:center;gap:12px;font-weight:700;text-align:left;min-height:72px}
+.sgrid button span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}.sgrid svg{width:28px;height:28px}
+#start .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+/* fenêtres */
+.win{position:fixed;z-index:10;width:min(820px,calc(100vw - 40px));height:min(600px,calc(100vh - var(--tb) - 60px));background:var(--panel);border-radius:22px;box-shadow:0 30px 80px -20px #000b,0 0 0 1px #0001;display:flex;flex-direction:column;overflow:hidden;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.win.max{max-height:none!important;left:0!important;top:0!important;width:100vw;height:calc(100vh - var(--tb));border-radius:0}
+.wbar{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;background:var(--card);cursor:grab;touch-action:none;user-select:none}
+.wbar .ttl{flex:1;font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar .ttl i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}.wbar svg{width:20px;height:20px}
+.wb{width:52px;height:46px;border:0;border-radius:14px;background:var(--panel);font-size:1.3rem;font-weight:800;display:grid;place-items:center}
+.wb.x{background:var(--red);color:#fff;width:auto;padding:0 16px;font-size:1rem;gap:6px;display:flex;align-items:center}
+.wbody{flex:1;overflow:auto;padding:22px}
+/* contenu des applis */
+.speak{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 16px;min-height:50px;font-weight:700;margin-bottom:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:14px}
+.btn{border:0;border-radius:16px;padding:14px 22px;font-weight:700;min-height:56px;background:var(--violet);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:1.05rem}
+.btn.alt{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=tel],input[type=email],input[type=password],textarea{width:100%;border:2px solid var(--line);background:var(--panel);border-radius:16px;padding:14px 16px;font-size:1.05rem;min-height:56px}
+textarea{min-height:200px;resize:vertical}
+label{font-weight:700;display:block;margin:10px 0 6px}
+h2{font-size:1.35rem;margin:0 0 10px}
+.fav{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.fav a{background:var(--card);border-radius:18px;padding:18px;text-decoration:none;color:var(--ink);font-weight:700;min-height:64px;display:flex;align-items:center}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:10px}
+.photos button{border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--line)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.list>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.list .grow{flex:1 1 200px}
+.sub{color:var(--soft)}
+.meter{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.meter b{display:block;height:100%;background:var(--grad)}
+.verdict{border-radius:20px;padding:20px;color:#fff;margin-top:16px}.verdict h2{color:#fff}.verdict ul{margin:8px 0 0;padding-left:1.2em}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.note{font-size:.8rem;color:var(--soft);margin-top:20px}
+.lesson{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.lesson button{border:0;border-radius:20px;padding:18px;text-align:left;background:var(--card);min-height:110px;font-weight:700;font-size:1.1rem}
+.lesson button small{display:block;font-weight:400;color:var(--soft);margin-top:4px;font-size:.85rem}
+.lesson button.done::after{content:" ✓";color:var(--green)}
+#zone{position:relative;height:300px;background:var(--card);border-radius:20px;overflow:hidden;touch-action:none}
+#target{position:absolute;width:90px;height:90px;border-radius:50%;border:0;background:var(--grad);box-shadow:0 10px 24px -6px #7b4dffaa;transition:left .25s,top .25s}
+#piece{position:absolute;left:20px;top:100px;width:90px;height:90px;border-radius:20px;background:var(--orange);touch-action:none;cursor:grab;display:grid;place-items:center;color:#fff;font-weight:800}
+#goal{position:absolute;right:20px;top:90px;width:110px;height:110px;border-radius:24px;border:4px dashed var(--violet);display:grid;place-items:center;color:var(--violet);font-weight:800;text-align:center;font-size:.8rem}
+/* dialogue, visionneuse, bravo */
+#dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:95;padding:18px}
+#dlg .box{background:var(--panel);border-radius:26px;padding:24px;max-width:520px;width:100%}
+#dlg p{font-size:1.15rem;margin:0 0 18px}
+#viewer{position:fixed;inset:0;background:#000;z-index:92;display:flex;flex-direction:column}
+#viewer img{flex:1;object-fit:contain;width:100%;min-height:0}
+#viewer .row{padding:14px;justify-content:center;background:#111}
+#toast{position:fixed;left:50%;bottom:calc(var(--tb) + 20px);transform:translateX(-50%);z-index:96;background:var(--green);color:#fff;font:800 1.3rem Outfit,sans-serif;padding:18px 30px;border-radius:999px;box-shadow:0 16px 40px -10px #000a;transition:opacity .3s}
+#micBtn{height:58px;width:58px;border:0;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 8px 20px -8px #7b4dffaa;position:relative}
+#micBtn svg{width:28px;height:28px}
+#micBtn.on{animation:micpulse 1.3s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 #ff4f9a99}70%{box-shadow:0 0 0 20px #ff4f9a00}100%{box-shadow:0 0 0 0 #ff4f9a00}}
+#wakeDot{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:#18c07a;border:3px solid #fff}
+#vox{position:fixed;left:50%;bottom:calc(var(--tb) + 18px);transform:translateX(-50%);z-index:97;width:min(660px,calc(100vw - 24px));background:var(--glass);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);border:1px solid #ffffff66;border-radius:30px;padding:18px 18px 16px;box-shadow:0 30px 80px -20px #000b;display:flex;gap:16px;align-items:flex-start;animation:pop .22s ease-out}
+#orb{width:96px;height:96px;flex:none}
+#orb canvas{width:96px;height:96px;display:block}
+#voxTxt{flex:1}
+#voxYou{color:var(--soft);font-size:.95rem;min-height:1.4em;font-style:italic}
+#voxMe{font:700 1.3rem/1.35 Outfit,system-ui,sans-serif;margin:4px 0 8px}
+#voxAct:not(:empty){margin-bottom:10px}
+#voxForm{margin-top:4px;flex-wrap:nowrap}
+#voxForm input{flex:1 1 auto;min-height:52px}
+.vopt{margin-top:10px;gap:8px}.vopt .btn{min-height:46px;padding:8px 14px;font-size:.92rem}
+#voxX{flex:none}
+@media (max-width:760px){#vox{flex-direction:column;align-items:center;text-align:center;bottom:calc(var(--tb) + 8px)}#voxX{position:absolute;top:10px;right:10px}.vopt{justify-content:center}}
+@media (max-width:760px){
+ #hello{position:static;width:auto;margin-bottom:16px;padding:18px 20px}#hello .t{font-size:2.6rem}
+ #desk{overflow:auto;padding:14px}#icons{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));grid-template-rows:none;width:auto;max-width:none;height:auto}
+ .win{left:0!important;top:0!important;width:100vw;height:calc(100vh - var(--tb));border-radius:0}.wb.mx{display:none}
+ #startBtn span.lbl,.tbtn .lbl,.task .lbl{display:none}#startBtn{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){.win{animation:none}#target{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="wall"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4fe0"/><stop offset=".55" stop-color="#6a3cf0"/><stop offset="1" stop-color="#ff5aa0"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+<radialGradient id="sun" cx=".78" cy=".28" r=".45"><stop offset="0" stop-color="#ffd6f0" stop-opacity=".85"/><stop offset="1" stop-color="#ffd6f0" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="1000" fill="url(#g0)"/><rect width="1600" height="1000" fill="url(#sun)"/>
+<path d="M0 640 C300 540 520 760 820 650 S1350 520 1600 600 V1000 H0Z" fill="#ffffff" opacity=".10"/>
+<path d="M0 720 C260 640 560 860 900 740 S1380 640 1600 720 V1000 H0Z" fill="#ffffff" opacity=".13"/>
+<path d="M0 820 C320 740 600 940 960 840 S1400 780 1600 840 V1000 H0Z" fill="#ffffff" opacity=".16"/>
+<path d="M-50 560 C340 420 700 700 1050 560 S1500 420 1700 470" stroke="url(#g1)" stroke-width="3" fill="none"/>
+<path d="M-50 600 C340 470 720 740 1060 610 S1500 470 1700 520" stroke="url(#g1)" stroke-width="2" fill="none"/>
+<g opacity=".09" transform="translate(1150 430) rotate(-14) scale(4.2)" fill="#fff" stroke="#fff"><rect x="8" y="10" width="64" height="52" rx="14" stroke="none"/><path d="M40 62v44" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M40 84h14M40 98h10" stroke-width="10" stroke-linecap="round" fill="none"/></g>
+</svg></div>
+
+<div id="lock">
+  <div>
+    <div class="lockLogo"><svg width="64" height="90" viewBox="0 0 80 112" aria-hidden="true"><defs><linearGradient id="lkL" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="72" y2="110"><stop offset="0" stop-color="#5B8CFF"/><stop offset=".55" stop-color="#B45BFF"/><stop offset="1" stop-color="#FF5BB0"/></linearGradient></defs><rect x="8" y="10" width="64" height="52" rx="14" fill="url(#lkL)"/><rect x="16" y="22" width="48" height="32" rx="6" fill="#0C0E17"/><circle cx="23" cy="16" r="2.4" fill="#fff" opacity=".85"/><circle cx="30" cy="16" r="2.4" fill="#fff" opacity=".6"/><rect x="22" y="29" width="22" height="5" rx="2.5" fill="#3EF0C8"/><rect x="22" y="39" width="34" height="4" rx="2" fill="#fff" opacity=".35"/><path d="M40 62v44" stroke="url(#lkL)" stroke-width="12" stroke-linecap="round"/><path d="M40 84h14M40 98h10" stroke="url(#lkL)" stroke-width="10" stroke-linecap="round"/></svg><span>Clépo</span></div>
+    <div class="t" id="lockTime">--:--</div>
+    <div class="d" id="lockDate"></div>
+    <div class="hello" id="lockHello">Bonjour !</div>
+    <div id="pinBox" class="hidden"><div>Tapez votre code secret</div><input id="pinIn" type="password" inputmode="numeric" maxlength="4" aria-label="Code secret"><div id="pinErr" class="hidden" style="font-weight:700">Ce n'est pas le bon code. Réessayez.</div></div>
+    <button class="pill" id="unlock">Ouvrir l'ordinateur</button>
+  </div>
+</div>
+
+<div id="desk">
+  <div id="hello"><div class="t" id="hClock">--:--</div><div class="d" id="hDate"></div><p id="hMsg">Bonjour !</p><div class="row"><button class="btn" data-open="learn">Apprendre l'ordinateur</button><button class="btn sos" data-open="sos">À l'aide</button></div></div>
+  <div id="icons"></div>
+</div>
+
+<div id="start" class="hidden"><h2 id="sHello">Bonjour</h2><div class="sgrid" id="sGrid"></div>
+  <div class="foot"><span class="sub">Clépo OS — version d'essai</span><button class="btn alt" id="sLock">Verrouiller l'écran</button></div></div>
+
+<div id="bar">
+  <button id="startBtn" aria-label="Démarrer"><svg width="30" height="42" viewBox="0 0 80 112" aria-hidden="true"><defs><linearGradient id="lkS" gradientUnits="userSpaceOnUse" x1="8" y1="10" x2="72" y2="110"><stop offset="0" stop-color="#5B8CFF"/><stop offset=".55" stop-color="#B45BFF"/><stop offset="1" stop-color="#FF5BB0"/></linearGradient></defs><rect x="8" y="10" width="64" height="52" rx="14" fill="url(#lkS)"/><rect x="16" y="22" width="48" height="32" rx="6" fill="#0C0E17"/><circle cx="23" cy="16" r="2.4" fill="#fff" opacity=".85"/><circle cx="30" cy="16" r="2.4" fill="#fff" opacity=".6"/><rect x="22" y="29" width="22" height="5" rx="2.5" fill="#3EF0C8"/><rect x="22" y="39" width="34" height="4" rx="2" fill="#fff" opacity=".35"/><path d="M40 62v44" stroke="url(#lkS)" stroke-width="12" stroke-linecap="round"/><path d="M40 84h14M40 98h10" stroke="url(#lkS)" stroke-width="10" stroke-linecap="round"/></svg><span class="lbl">Démarrer</span></button>
+  <div id="tasks"></div>
+  <button id="micBtn" aria-label="Parler à Clépo" title="Parler à Clépo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><i id="wakeDot" class="hidden"></i></button>
+  <button class="tbtn" id="bigBtn" aria-pressed="false"><b>A</b><span class="lbl">Tout en gros</span></button>
+  <button class="tbtn" data-open="secu" aria-label="Sécurité"><span class="dot"></span><span class="lbl">Protégé</span></button>
+  <div id="clock">--:--</div>
+</div>
+
+<div id="dlg" class="hidden"><div class="box"><p id="dlgMsg"></p><div class="row" id="dlgBtns"></div></div></div>
+<div id="viewer" class="hidden"><img id="viewImg" alt=""><div class="row"><button class="btn alt" id="vPrev">Précédente</button><button class="btn" id="vClose">Fermer</button><button class="btn alt" id="vNext">Suivante</button><button class="btn red" id="vDel">Supprimer</button></div></div>
+<div id="toast" class="hidden"></div>
+<div id="vox" class="hidden" role="dialog" aria-label="Clépo, l'assistant vocal">
+  <div id="orb"><canvas id="orbC" width="192" height="192" aria-hidden="true"></canvas></div>
+  <div id="voxTxt"><div id="voxYou" aria-live="polite"></div><div id="voxMe" aria-live="polite">Bonjour ! Touchez le micro et parlez-moi.</div><div id="voxAct" class="row"></div>
+    <form id="voxForm" class="row" autocomplete="off"><input id="voxIn" type="text" placeholder="Ou écrivez votre demande ici" aria-label="Écrire à Clépo"><button class="btn" type="submit">Envoyer</button></form>
+    <div class="row vopt"><button class="btn alt" id="voxWake" type="button"></button><button class="btn alt" id="voxRate" type="button"></button><button class="btn alt" id="voxAgain" type="button">Répéter</button></div>
+  </div>
+  <button class="wb" id="voxX" type="button" aria-label="Fermer Clépo">✕</button>
+</div>
+
+<script>
+{
+const store={get(k,d){try{const v=localStorage.getItem('clepo-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('clepo-'+k,JSON.stringify(v))}catch(e){}}};
+const S={name:store.get('name',''),big:store.get('big',false),pin:store.get('pin',''),helper:store.get('helper','0000'),contacts:store.get('contacts',[]),notes:store.get('notes',''),done:store.get('done',[]),mailbox:store.get('mailbox',null),conf:Object.assign({size:0,theme:'normal',readBtns:false},store.get('conf',{}))};
+if(S.big&&!S.conf.size)S.conf.size=1;
+const save=k=>store.set(k,S[k]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+
+/* tout en gros */
+const applyConf=()=>{const c=S.conf;save('conf');S.big=c.size>0;save('big');root.classList.toggle('big',c.size>=1);root.classList.toggle('huge',c.size>=2);root.classList.toggle('hc',c.theme==='contrast');root.classList.toggle('night',c.theme==='night');if(c.theme==='night')root.dataset.theme='dark';else if(c.theme==='contrast')root.dataset.theme='light';else root.removeAttribute('data-theme');$('bigBtn').setAttribute('aria-pressed',c.size>0);$('bigBtn').querySelector('.lbl').textContent=c.size>0?'Taille normale':'Tout en gros'};
+const setSize=n=>{S.conf.size=n;applyConf()};const setTheme=t=>{S.conf.theme=t;applyConf()};
+const setBig=v=>setSize(v?1:0);
+$('bigBtn').onclick=()=>setBig(!(S.conf.size>0));applyConf();
+
+/* stockage */
+let db=null;
+const dbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('clepo-os',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('photos',{keyPath:'id'});d.createObjectStore('docs',{keyPath:'id'})};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const tx=(s,m)=>db.transaction(s,m).objectStore(s);
+const dbAll=s=>new Promise(res=>{if(!db)return res([]);const r=tx(s,'readonly').getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.date-a.date));r.onerror=()=>res([])});
+const dbPut=(s,v)=>new Promise(res=>{if(!db)return res(false);const r=tx(s,'readwrite').put(v);r.onsuccess=()=>res(true);r.onerror=()=>res(false)});
+const dbDel=(s,id)=>new Promise(res=>{if(!db)return res();const r=tx(s,'readwrite').delete(id);r.onsuccess=r.onerror=()=>res()});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const human=b=>b>1e9?(b/1e9).toFixed(1)+' Go':b>1e6?(b/1e6).toFixed(1)+' Mo':Math.max(1,Math.round(b/1e3))+' Ko';
+
+/* dialogue, voix, bravo */
+const ask=(msg,btns)=>new Promise(res=>{$('dlgMsg').textContent=msg;$('dlgBtns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.c||''}" data-i="${i}">${esc(b.t)}</button>`).join('');$('dlg').classList.remove('hidden');$('dlgBtns').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;$('dlg').classList.add('hidden');res(btns[i].v)}});
+const info=msg=>ask(msg,[{t:"D'accord",v:1}]);
+const V={rate:store.get('vrate',1),wake:store.get('wake',false)};let frVoice=null,sayId=0,sayBusy=false;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));if(!vs.length)return;const rk=v=>(/natural|neural|online/i.test(v.name)?0:/google/i.test(v.name)?1:/microsoft|amelie|amélie|thomas|audrey|aurelie|denise|henri/i.test(v.name)?2:3)+(/fr[-_]FR/i.test(v.lang)?0:.5);frVoice=vs.slice().sort((a,b)=>rk(a)-rk(b))[0]}catch(e){}};
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+const say=(txt,done)=>{const id=++sayId;const fin=()=>{if(id!==sayId)return;sayBusy=false;if(done)done();else if(typeof resumeWake==='function')resumeWake(700)};
+ if(!('speechSynthesis' in window)){fin();return}
+ try{if(typeof stopWakeOnly==='function')stopWakeOnly();speechSynthesis.cancel();const parts=(String(txt).match(/[^.!?;\n]+[.!?;\n]*/g)||[]).map(s=>s.trim()).filter(Boolean);if(!parts.length){fin();return}sayBusy=true;let i=0;
+  const next=()=>{if(id!==sayId)return;if(i>=parts.length)return fin();const p=parts[i++];let ok=false,g=0;const go=()=>{if(ok)return;ok=true;clearTimeout(g);next()};try{const u=new SpeechSynthesisUtterance(p);u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=Math.max(.6,Math.min(1.4,V.rate*.95));u.onend=go;u.onerror=go;g=setTimeout(go,p.length*120+4000);speechSynthesis.speak(u)}catch(e){go()}};
+  setTimeout(next,80)}catch(e){fin()}};
+let tt;const bravo=m=>{const t=$('toast');t.textContent=m;t.classList.remove('hidden');t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.classList.add('hidden'),300)},2600)};
+
+/* heure */
+const hello=()=>(new Date().getHours()<18?'Bonjour':'Bonsoir')+(S.name?' '+S.name:'')+' !';
+const tick=()=>{const n=new Date(),t=n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),d=n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});['clock','lockTime','hClock'].forEach(i=>$(i).textContent=t);$('lockDate').textContent=d;$('hDate').textContent=d};
+tick();setInterval(tick,10000);
+const refreshHello=()=>{$('hMsg').textContent=hello()+' Touchez une icône pour ouvrir une application.';$('sHello').textContent=hello();$('lockHello').textContent=hello()};
+
+/* verrou */
+const lockSetup=()=>{refreshHello();$('pinBox').classList.toggle('hidden',!S.pin);$('pinErr').classList.add('hidden');$('pinIn').value=''};
+const tryUnlock=()=>{if(S.pin&&$('pinIn').value!==S.pin){$('pinErr').classList.remove('hidden');$('pinIn').value='';return}$('lock').classList.add('hidden')};
+$('unlock').onclick=tryUnlock;$('pinIn').addEventListener('input',e=>{if(e.target.value.length===4)tryUnlock()});
+lockSetup();
+
+/* icônes */
+const P=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+web:P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+photo:P('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),
+doc:P('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'),
+fam:P('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c.5-4 3-6 5.5-6s5 2 5.5 6M14 19.5c.3-3 1.6-4.6 3-4.6s3 1.6 3.5 4.6"/>'),
+note:P('<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'),
+secu:P('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+learn:P('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'),
+help:P('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .5c0 1.7-2.5 2-2.5 4M12 17.5v.5"/>'),
+set:P('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'),
+train:P('<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 9h16"/>'),
+mail:P('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>'),
+sos:P('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'),
+conf:P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>')};
+const APPS={
+web:{t:'Internet',c:'#2f6bff',s:"Écrivez ce que vous cherchez dans la grande case, puis touchez Chercher sur Google. Vous pouvez aussi toucher un de vos sites favoris."},
+photo:{t:'Mes photos',c:'#ff4f9a',s:"Touchez Ajouter des photos pour choisir des photos. Touchez une photo pour la voir en grand."},
+fam:{t:'Ma famille',c:'#14a06b',s:"Voici vos proches. Touchez Appeler pour les appeler. Pour ajouter quelqu'un, remplissez les cases puis touchez Ajouter."},
+doc:{t:'Mes documents',c:'#ff8a1f',s:"Touchez Ajouter un document pour ranger un papier ou un fichier. Touchez Voir pour l'ouvrir."},
+note:{t:'Mon carnet',c:'#0aa5b8',s:"Écrivez ce que vous voulez dans la grande case. Tout est gardé automatiquement."},
+secu:{t:'Vérifier un message',c:'#e5384f',s:"Copiez le SMS ou le mail qui vous paraît bizarre et collez-le dans la grande case. Puis touchez Vérifier."},
+learn:{t:"Apprendre l'ordinateur",c:'#7b4dff',s:"Choisissez une petite leçon. On apprend en jouant, à votre rythme."},
+help:{t:'Aide',c:'#9b5cff',s:"Voici les réponses aux questions les plus courantes."},
+mail:{t:'Mon courrier',c:'#1d4ed8',s:"Touchez votre messagerie pour lire vos mails. Un mail vous paraît bizarre ? Touchez Vérifier un message."},
+sos:{t:"À l'aide",c:'#c81e3a',s:"Touchez le gros bouton rouge pour appeler votre proche. En dessous, les numéros d'urgence."},
+conf:{t:'Confort',c:'#d97706',s:"Ici, vous choisissez la taille du texte, les couleurs de l'écran et la voix de Clépo."},
+set:{t:'Réglages',c:'#5a5d78',s:"Les réglages sont pour la personne qui vous aide."}};
+const order=['web','mail','photo','fam','doc','note','secu','sos','conf','learn','help','set'];
+$('icons').innerHTML=order.map(k=>`<button class="ico" data-open="${k}"><span class="sq" style="background:${APPS[k].c}">${I[k]}</span>${APPS[k].t}</button>`).join('');
+$('sGrid').innerHTML=order.map(k=>`<button data-open="${k}"><span style="background:${APPS[k].c}">${I[k]}</span>${APPS[k].t}</button>`).join('');
+
+/* gestionnaire de fenêtres */
+const W={};let z=10,cascade=0;
+const mobile=()=>innerWidth<=760;
+const drawTasks=()=>{$('tasks').innerHTML=Object.keys(W).map(k=>{const a=APPS[k]||{t:W[k].title,c:'#7b4dff'};return `<button class="task ${W[k].el.classList.contains('hidden')?'':'on'}" data-task="${k}"><i style="background:${a.c}">${I[k]||I.train}</i><span class="lbl">${esc(a.t||W[k].title)}</span></button>`}).join('')};
+const focus=k=>{const w=W[k];if(!w)return;w.el.classList.remove('hidden');w.el.style.zIndex=++z;drawTasks()};
+function openWin(k,opts={}){$('start').classList.add('hidden');if(W[k]){focus(k);return W[k]}
+const a=APPS[k]||{t:opts.title,c:opts.color||'#7b4dff'};const el=document.createElement('div');el.className='win';
+const off=(cascade++%6)*34;el.style.left=Math.max(10,(innerWidth-Math.min(820,innerWidth-40))/2-120+off+(opts.dx||0))+'px';el.style.top=(30+off)+'px';const fitH=()=>{el.style.maxHeight=mobile()||el.classList.contains('max')?'':`calc(100vh - var(--tb) - ${el.offsetTop}px - 12px)`};
+el.innerHTML=`<div class="wbar"><div class="ttl"><i style="background:${a.c}">${I[k]||I.train}</i>${esc(a.t)}</div><button class="wb" data-min aria-label="Réduire">–</button><button class="wb mx" data-max aria-label="Agrandir">□</button><button class="wb x" data-close>✕ Fermer</button></div><div class="wbody"></div>`;
+document.body.appendChild(el);W[k]={el,title:a.t,onclose:opts.onclose};const body=el.querySelector('.wbody');
+el.addEventListener('pointerdown',()=>{if(el.style.zIndex!=z)el.style.zIndex=++z},true);
+el.querySelector('[data-min]').onclick=()=>{el.classList.add('hidden');drawTasks()};
+el.querySelector('[data-max]').onclick=()=>{el.classList.toggle('max');fitH()};
+el.querySelector('[data-close]').onclick=()=>closeWin(k);
+const bar=el.querySelector('.wbar');let sx,sy,ox,oy,drag=false;
+bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||mobile()||el.classList.contains('max'))return;drag=true;sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;bar.setPointerCapture(e.pointerId);bar.style.cursor='grabbing'});
+bar.addEventListener('pointermove',e=>{if(!drag)return;el.style.left=Math.min(innerWidth-120,Math.max(-200,ox+e.clientX-sx))+'px';el.style.top=Math.min(innerHeight-160,Math.max(0,oy+e.clientY-sy))+'px';fitH()});
+bar.addEventListener('pointerup',()=>{if(drag&&opts.ondrag)opts.ondrag();drag=false;bar.style.cursor=''});
+bar.addEventListener('dblclick',e=>{if(!e.target.closest('button')){el.classList.toggle('max');fitH()}});
+el.style.zIndex=++z;fitH();
+if(opts.html!=null)body.innerHTML=opts.html;else{body.innerHTML=`<button class="speak" data-say="${esc(a.s)}">Lire à voix haute</button><div class="ac"></div>`;views[k](body.querySelector('.ac'))}
+drawTasks();return W[k]}
+function closeWin(k){const w=W[k];if(!w)return;w.el.remove();delete W[k];drawTasks();if(w.onclose)w.onclose()}
+$('tasks').onclick=e=>{const b=e.target.closest('[data-task]');if(!b)return;const w=W[b.dataset.task];if(w.el.classList.contains('hidden')||w.el.style.zIndex!=z)focus(b.dataset.task);else{w.el.classList.add('hidden');drawTasks()}};
+$('startBtn').onclick=()=>$('start').classList.toggle('hidden');
+$('desk').addEventListener('pointerdown',e=>{if(!e.target.closest('#start'))$('start').classList.add('hidden')});
+$('sLock').onclick=()=>{$('start').classList.add('hidden');helperOk=false;lockSetup();$('lock').classList.remove('hidden')};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openWin(o.dataset.open);return}const s=e.target.closest('[data-say]');if(s)say(s.dataset.say)});
+const views={};
+
+/* Internet */
+const favs=[['Google','https://www.google.fr'],['YouTube','https://www.youtube.com'],['Wikipédia','https://fr.wikipedia.org'],['Météo-France','https://meteofrance.com'],['La Poste','https://www.laposte.fr'],['SNCF Connect','https://www.sncf-connect.com'],['Le Bon Coin','https://www.leboncoin.fr'],['Service-Public','https://www.service-public.fr']];
+views.web=el=>{el.innerHTML=`<div class="card"><label for="q">Que cherchez-vous ?</label><input id="q" type="text" placeholder="Par exemple : recette de la potée auvergnate" autocomplete="off"><div class="row" style="margin-top:12px"><a class="btn" id="qGo" href="https://www.google.fr" target="_blank" rel="noopener">Chercher sur Google</a></div></div>
+<h2>Mes sites favoris</h2><div class="fav">${favs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+<div class="card" style="margin-top:16px"><label for="u">Vous avez une adresse de site ? On la vérifie d'abord.</label><input id="u" type="text" placeholder="www.exemple.fr" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn alt" id="uChk">Vérifier cette adresse</button></div><div id="uRes"></div></div>`;
+const q=$('q'),a=$('qGo');q.oninput=()=>{a.href=q.value.trim()?'https://www.google.fr/search?q='+encodeURIComponent(q.value.trim()):'https://www.google.fr'};
+$('uChk').onclick=()=>{const r=checkLink($('u').value);$('uRes').innerHTML=r?verdictHTML(r.score,r.reasons,r.url):'<p>Écrivez une adresse dans la case.</p>'}};
+
+const official={ameli:['ameli.fr'],impot:['impots.gouv.fr'],laposte:['laposte.fr','laposte.net'],colissimo:['laposte.fr','colissimo.fr'],chronopost:['chronopost.fr'],paypal:['paypal.com','paypal.fr'],antai:['antai.gouv.fr'],caf:['caf.fr'],amazon:['amazon.fr','amazon.com'],netflix:['netflix.com'],mondialrelay:['mondialrelay.fr'],orange:['orange.fr'],edf:['edf.fr'],creditagricole:['credit-agricole.fr'],labanquepostale:['labanquepostale.fr'],cpf:['moncompteformation.gouv.fr'],vitale:['ameli.fr']};
+const badTld=/\.(xyz|top|click|zip|mov|live|shop|icu|buzz|rest|cfd|sbs|cyou|monster|online|site|info|link)$/i;
+function checkLink(raw){raw=(raw||'').trim();if(!raw)return null;let u;try{u=new URL(/^[a-z]+:\/\//i.test(raw)?raw:'https://'+raw)}catch(e){return{score:3,reasons:["Cette adresse est mal écrite, ce n'est pas un vrai site."],url:null}}
+const h=u.hostname.toLowerCase(),flat=h.replace(/[-.]/g,''),r=[];let s=0;
+if(/^[a-z]+:\/\//i.test(raw)&&u.protocol==='http:'){s+=1;r.push("Le site n'est pas sécurisé (pas de cadenas).")}
+if(/^\d+\.\d+\.\d+\.\d+$/.test(h)){s+=3;r.push("L'adresse est une suite de chiffres : les vrais sites n'utilisent jamais ça.")}
+if(h.includes('xn--')){s+=3;r.push("L'adresse utilise de fausses lettres qui imitent les vraies.")}
+if(raw.includes('@')){s+=2;r.push("L'adresse contient un @ : c'est une ruse pour cacher le vrai site.")}
+if(badTld.test(h)){s+=2;r.push("La fin de l'adresse ("+h.split('.').pop()+") est très utilisée par les arnaqueurs.")}
+if(h.split('.').length>4){s+=1;r.push("L'adresse est anormalement longue.")}
+for(const k in official){if(flat.includes(k)&&!official[k].some(d=>h===d||h.endsWith('.'+d))){s+=4;r.push("Le site fait semblant d'être « "+k+" » mais ce n'est pas son adresse officielle ("+official[k][0]+").");break}}
+return{score:s,reasons:r,url:u.href}}
+const rules=[
+[/urgent|immédiatement|sous 24 ?h|dernier (avis|rappel)|avant ce soir|délai/i,2,"Le message vous presse : les arnaqueurs veulent vous faire agir sans réfléchir."],
+[/colis|livraison|frais de (port|réexpédition|douane)|en attente de livraison/i,2,"Il parle d'un colis bloqué : c'est l'arnaque la plus courante."],
+[/compte (bloqué|suspendu|désactivé)|accès (bloqué|suspendu)|vérifi(er|ez) (votre|vos) (compte|identité|informations)/i,3,"Il dit que votre compte est bloqué et vous demande de vous identifier."],
+[/carte vitale|ameli|assurance maladie|remboursement/i,2,"Il parle de Carte Vitale ou de remboursement : l'Assurance Maladie ne demande jamais ça par SMS."],
+[/amende|antai|contravention|infraction|majoration/i,2,"Il parle d'une amende à payer en ligne tout de suite."],
+[/cpf|compte formation|droits (à|a) la formation/i,3,"Il parle de votre compte formation (CPF) : arnaque très connue."],
+[/code (de|à) \d|code reçu|code de (confirmation|validation)|cryptogramme|numéro de carte|rib|iban/i,4,"Il demande un code ou vos informations de carte : ne les donnez JAMAIS."],
+[/gagn(é|e)|félicitations|cadeau|tirage au sort|lot|loterie/i,2,"Il annonce un gain ou un cadeau : trop beau pour être vrai."],
+[/nouveau numéro|(téléphone|portable|tel) (est )?cassé|j'ai changé de numéro|c'est mon nouveau|écris[- ]moi sur whatsapp/i,2,"Quelqu'un se fait passer pour un proche avec un nouveau numéro : appelez votre proche sur son numéro habituel."],
+[/bit\.ly|tinyurl|cutt\.ly|t\.co\/|is\.gd/i,2,"Le lien est raccourci pour cacher le vrai site."],
+[/conseiller bancaire|service fraude|opération suspecte|virement/i,2,"Il parle de fraude ou de virement : votre banque ne vous demande jamais de valider quelque chose par message."]];
+function verdictHTML(s,reasons,url){const lvl=s>=4?['#e5384f','Danger : c\'est très probablement une arnaque','Ne cliquez sur rien, ne répondez pas, ne donnez aucune information.']:s>=2?['#ff8a1f','Prudence : ce message est louche','Ne cliquez pas tout de suite. Demandez à un proche ou appelez l\'organisme avec son numéro habituel.']:['#14a06b','Rien de suspect trouvé','Restez quand même prudent : ne donnez jamais vos codes ou votre carte bancaire.'];
+const open=url&&s<2?`<div class="row" style="margin-top:14px"><a class="btn alt" href="${esc(url)}" target="_blank" rel="noopener" style="background:#fff;color:#15162a">Ouvrir ce site</a></div>`:'';
+return `<div class="verdict" style="background:${lvl[0]}"><h2>${lvl[1]}</h2><p style="margin:0">${lvl[2]}</p>${reasons.length?'<ul>'+reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}${open}</div>`}
+
+views.secu=el=>{const https=location.protocol==='https:';el.innerHTML=`<div class="card"><label for="m">Collez ici le SMS ou le mail douteux</label><textarea id="m" placeholder="Par exemple : Votre colis est en attente, réglez 1,99 € de frais sur…"></textarea><div class="row" style="margin-top:12px"><button class="btn red" id="mChk">Vérifier</button><button class="btn alt" id="mClr">Effacer</button></div><div id="mRes"></div></div>
+<div class="card"><h2>Si c'est une arnaque</h2><ul><li>Un SMS : transférez-le gratuitement au <b>33700</b>, puis supprimez-le.</li><li>Un mail ou un site : signalez-le sur <a href="https://www.cybermalveillance.gouv.fr" target="_blank" rel="noopener">cybermalveillance.gouv.fr</a>.</li><li>Vous avez donné votre carte ? Appelez votre banque tout de suite pour la faire bloquer.</li></ul></div>
+<div class="card"><h2>Votre protection Clépo</h2><ul><li>${https?'Connexion chiffrée : personne ne peut lire ce que vous faites ici.':"Attention : cette page n'est pas en connexion sécurisée."}</li><li>Les adresses de sites sont vérifiées avant d'être ouvertes.</li><li>Vos photos, documents et notes restent sur cet appareil.</li><li>Les réglages sont fermés par un code, pour éviter les fausses manœuvres.</li></ul></div>`;
+$('mClr').onclick=()=>{$('m').value='';$('mRes').innerHTML=''};
+$('mChk').onclick=()=>{const t=$('m').value.trim();if(!t){$('mRes').innerHTML="<p>Collez d'abord le message dans la case.</p>";return}let s=0;const r=[];for(const[re,p,why]of rules)if(re.test(t)){s+=p;r.push(why)}
+const links=t.match(/(https?:\/\/[^\s]+|www\.[^\s]+|\b[a-z0-9-]+\.(fr|com|net|info|xyz|top|click|shop|live|online|site|me|ly)\b[^\s]*)/gi)||[];
+for(const l of links){const c=checkLink(l);if(c&&c.score){s+=c.score;r.push(...c.reasons)}}
+if(links.length&&s>=2)r.push("Le message contient un lien : ne cliquez pas dessus.");
+$('mRes').innerHTML=verdictHTML(s,[...new Set(r)],null)}};
+
+/* photos */
+let pics=[],picUrls=[],cur=0;
+const storageMeter=async el=>{try{const e=await navigator.storage.estimate();const p=e.quota?Math.min(100,e.usage/e.quota*100):0;el.innerHTML=`<div class="meter"><b style="width:${Math.max(p,1)}%"></b></div><div class="sub">Utilisé : ${human(e.usage||0)} — place disponible sur cet appareil : environ ${human(e.quota||0)}</div>`}catch(e){el.textContent=''}};
+views.photo=el=>{el.innerHTML=`<div class="row" style="margin-bottom:12px"><label class="btn" style="margin:0;background:#ff4f9a">Ajouter des photos<input id="pIn" type="file" accept="image/*" multiple hidden></label></div><div id="pMeter"></div><div id="pGrid" class="photos" style="margin-top:14px"></div>`;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('pIn').onchange=async e=>{let ok=0;for(const f of e.target.files){if(await dbPut('photos',{id:uid(),name:f.name,date:Date.now()+ok,blob:f}))ok++}if(!ok)info("Impossible d'enregistrer les photos sur cet appareil.");else bravo(ok>1?ok+' photos rangées !':'Photo rangée !');drawPics()};drawPics()};
+const drawPics=async()=>{picUrls.forEach(u=>URL.revokeObjectURL(u));pics=await dbAll('photos');picUrls=pics.map(p=>URL.createObjectURL(p.blob));const g=$('pGrid');if(!g)return;
+g.innerHTML=pics.length?pics.map((p,i)=>`<button data-i="${i}" aria-label="Voir la photo ${i+1}"><img src="${picUrls[i]}" alt="" loading="lazy"></button>`).join(''):'<div class="empty" style="grid-column:1/-1">Pas encore de photos. Touchez « Ajouter des photos ».</div>';
+g.onclick=e=>{const b=e.target.closest('[data-i]');if(b)openView(+b.dataset.i)};storageMeter($('pMeter'))};
+const openView=i=>{if(!pics.length)return closeView();cur=(i+pics.length)%pics.length;$('viewImg').src=picUrls[cur];$('viewer').classList.remove('hidden')};
+const closeView=()=>$('viewer').classList.add('hidden');
+$('vClose').onclick=closeView;$('vPrev').onclick=()=>openView(cur-1);$('vNext').onclick=()=>openView(cur+1);
+$('vDel').onclick=async()=>{if(await ask('Supprimer cette photo pour de bon ?',[{t:'Oui, supprimer',c:'red',v:1},{t:'Non, la garder',c:'alt',v:0}])){await dbDel('photos',pics[cur].id);await drawPics();pics.length?openView(cur):closeView()}};
+document.addEventListener('keydown',e=>{if($('viewer').classList.contains('hidden'))return;if(e.key==='ArrowLeft')openView(cur-1);if(e.key==='ArrowRight')openView(cur+1);if(e.key==='Escape')closeView()});
+
+/* documents */
+views.doc=el=>{el.innerHTML=`<div class="row" style="margin-bottom:12px"><label class="btn" style="margin:0;background:#ff8a1f">Ajouter un document<input id="dIn" type="file" multiple hidden></label><label class="btn alt" style="margin:0">Photographier une lettre<input id="dCam" type="file" accept="image/*" capture="environment" hidden></label></div><p class="sub" style="margin-top:0">La photo de la lettre est rangée ici. Gardez vos papiers importants au même endroit.</p><div id="dMeter"></div><div id="dList" class="list" style="margin-top:14px"></div><div id="dPrev"></div>`;
+const addDocs=async e=>{let ok=0;for(const f of e.target.files){if(await dbPut('docs',{id:uid(),name:e.target.id==='dCam'?'Lettre du '+new Date().toLocaleDateString('fr-FR')+'.jpg':f.name,type:f.type,size:f.size,date:Date.now()+ok,blob:f}))ok++}e.target.value='';if(ok)bravo(ok>1?ok+' documents rangés !':'Document rangé !');else info("Impossible de ranger ce document sur cet appareil.");drawDocs()};$('dIn').onchange=addDocs;$('dCam').onchange=addDocs;drawDocs()};
+const drawDocs=async()=>{const docs=await dbAll('docs');const l=$('dList');if(!l)return;
+l.innerHTML=docs.length?docs.map(d=>`<div><span class="grow"><b>${esc(d.name)}</b><br><span class="sub">${human(d.size)} — ajouté le ${new Date(d.date).toLocaleDateString('fr-FR')}</span></span><button class="btn alt" data-v="${esc(d.id)}">Voir</button><button class="btn red" data-x="${esc(d.id)}">Supprimer</button></div>`).join(''):`<div class="empty" style="display:block">Aucun document rangé pour l'instant.</div>`;
+l.onclick=async e=>{const v=e.target.closest('[data-v]'),x=e.target.closest('[data-x]');const d=docs.find(o=>o.id===(v||x)?.dataset[v?'v':'x']);if(!d)return;
+if(x){if(await ask('Supprimer « '+d.name+' » ?',[{t:'Oui, supprimer',c:'red',v:1},{t:'Non',c:'alt',v:0}])){await dbDel('docs',d.id);drawDocs();$('dPrev').innerHTML=''}return}
+const p=$('dPrev');if(/^image\//.test(d.type))p.innerHTML=`<div class="card"><h2>${esc(d.name)}</h2><img src="${URL.createObjectURL(d.blob)}" alt="" style="max-width:100%;border-radius:14px"></div>`;
+else if(/^text\/|json|csv/.test(d.type)||/\.(txt|csv|md)$/i.test(d.name)){const t=await d.blob.text();p.innerHTML=`<div class="card"><h2>${esc(d.name)}</h2><pre style="white-space:pre-wrap">${esc(t.slice(0,20000))}</pre></div>`}
+else p.innerHTML=`<div class="card"><b>${esc(d.name)}</b> est bien rangé ici, mais Clépo OS ne sait pas encore l'afficher.</div>`;p.scrollIntoView({behavior:'smooth'})};
+storageMeter($('dMeter'))};
+
+/* famille */
+views.fam=el=>{el.innerHTML=`<div id="cList" class="list"></div><div id="shareBox"></div><div class="card"><h2>Ajouter un proche</h2><label for="cN">Son prénom</label><input id="cN" type="text" placeholder="Par exemple : Julie"><label for="cR">Qui est-ce ? (si vous voulez)</label><input id="cR" type="text" placeholder="Par exemple : ma fille, mon voisin"><label for="cT">Son numéro de téléphone</label><input id="cT" type="tel" placeholder="06 12 34 56 78"><label for="cE">Son adresse mail (si vous l'avez)</label><input id="cE" type="email" placeholder="julie@exemple.fr"><div class="row" style="margin-top:14px"><button class="btn green" id="cAdd">Ajouter</button></div></div>`;
+const wa=t=>{let d=t.replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);else if(d.startsWith('00'))d=d.slice(2);else if(/^0\d{9}$/.test(d))d='33'+d.slice(1);return d};
+const draw=()=>{$('cList').innerHTML=S.contacts.length?S.contacts.map((c,i)=>{const tel=(c.t||'').replace(/[^\d+]/g,'');return `<div><span class="grow" style="font-size:1.2rem"><b>${esc(c.n)}</b>${c.r?' · <span class="sub">'+esc(c.r)+'</span>':''}${c.aide?' <span style="color:var(--green);font-weight:700">· mon aidant</span>':''}<br><span class="sub">${esc(c.t||'')}${c.e?' — '+esc(c.e):''}</span></span>${tel?`<a class="btn green" href="tel:${esc(tel)}">Appeler</a><a class="btn alt" href="sms:${esc(tel)}">SMS</a><a class="btn alt" href="https://wa.me/${esc(wa(tel))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.e?`<a class="btn alt" href="mailto:${esc(c.e)}">Mail</a>`:''}<button class="btn alt" data-pic="${i}">Envoyer une photo</button><button class="btn alt" data-aide="${i}">${c.aide?'Ne plus être mon aidant':"C'est mon aidant"}</button><button class="btn red" data-del="${i}">Retirer</button></div>`}).join(''):'<div class="empty" style="display:block">Ajoutez vos proches avec les cases ci-dessous.</div>'};draw();
+$('cList').onclick=async e=>{const del=e.target.closest('[data-del]'),aid=e.target.closest('[data-aide]'),pic=e.target.closest('[data-pic]');
+ if(del){const c=S.contacts[del.dataset.del];if(c&&await ask('Retirer '+c.n+' de la liste ?',[{t:'Oui, retirer',c:'red',v:1},{t:'Non',c:'alt',v:0}])){S.contacts.splice(del.dataset.del,1);save('contacts');draw()}return}
+ if(aid){const i=+aid.dataset.aide,was=S.contacts[i].aide;S.contacts.forEach(c=>c.aide=false);S.contacts[i].aide=!was;save('contacts');draw();bravo(was?"C'est noté.":S.contacts[i].n+' est votre aidant !');return}
+ if(pic){const c=S.contacts[pic.dataset.pic];const list=await dbAll('photos');const box=$('shareBox');
+  if(!list.length){box.innerHTML='<div class="card">Rangez d\'abord des photos dans « Mes photos », puis revenez ici.</div>';box.scrollIntoView({behavior:'smooth'});return}
+  const urls=list.slice(0,24).map(p=>URL.createObjectURL(p.blob));
+  box.innerHTML=`<div class="card"><h2>Quelle photo envoyer à ${esc(c.n)} ?</h2><div class="photos" id="shGrid">${urls.map((u,i)=>`<button data-sh="${i}"><img src="${u}" alt="Photo ${i+1}"></button>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn alt" id="shX">Annuler</button></div></div>`;box.scrollIntoView({behavior:'smooth'});
+  $('shX').onclick=()=>{urls.forEach(u=>URL.revokeObjectURL(u));box.innerHTML=''};
+  $('shGrid').onclick=async ev=>{const b=ev.target.closest('[data-sh]');if(!b)return;const p=list[b.dataset.sh];const f=new File([p.blob],p.name||'photo.jpg',{type:p.blob.type||'image/jpeg'});
+   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pour '+c.n,text:'Une photo pour '+c.n});bravo('Photo envoyée !');box.innerHTML=''}else info("Sur cet appareil, Clépo ne peut pas envoyer la photo tout seul. Utilisez le bouton WhatsApp ou Mail à côté de "+c.n+".")}catch(err){if(err&&err.name!=='AbortError')info("La photo n'est pas partie. Réessayez, ou passez par WhatsApp.")}}}};
+$('cAdd').onclick=()=>{const n=$('cN').value.trim(),r=$('cR').value.trim(),t=$('cT').value.trim(),em=$('cE').value.trim();if(!n||(!t&&!em)){info('Écrivez au moins le prénom et un numéro ou une adresse mail.');return}S.contacts.push({n,r,t,e:em,aide:false});save('contacts');['cN','cR','cT','cE'].forEach(id=>$(id).value='');bravo(n+' est ajouté(e) !');draw()}};
+
+/* courrier */
+const MAILS=[['Gmail','https://mail.google.com'],['Outlook / Hotmail','https://outlook.live.com/mail/'],['Orange','https://messagerie.orange.fr'],['SFR','https://webmail.sfr.fr'],['Free','https://webmail.free.fr'],['La Poste','https://www.laposte.net'],['Yahoo','https://mail.yahoo.com']];
+views.mail=el=>{const mine=S.mailbox;el.innerHTML=`${mine?`<div class="card"><h2>Ma boîte mail</h2><a class="btn" style="min-height:70px;font-size:1.2rem" href="${esc(mine[1])}" target="_blank" rel="noopener">Ouvrir mes mails (${esc(mine[0])})</a></div>`:''}
+<div class="card"><h2>${mine?'Changer de messagerie':'Où sont vos mails ?'}</h2><p class="sub" style="margin-top:0">Touchez votre messagerie. Clépo s'en souviendra.</p><div class="fav" id="mbox">${MAILS.map((m,i)=>`<button class="btn alt" data-mb="${i}">${m[0]}</button>`).join('')}</div></div>
+<div class="card"><h2>Un mail vous paraît bizarre ?</h2><p>Copiez son texte, puis touchez le bouton : Clépo vous dit si c'est une arnaque.</p><button class="btn red" data-open="secu">Vérifier un message</button></div>
+<div class="card"><h2>Les bons réflexes</h2><ul><li>Votre banque, Ameli, les impôts ou la CAF ne demandent jamais votre code ou votre carte par mail.</li><li>Ne cliquez pas sur un lien qui vous presse (« sous 24 heures »).</li><li>Dans le doute, demandez à un proche avant de répondre.</li></ul></div>`;
+$('mbox').onclick=e=>{const b=e.target.closest('[data-mb]');if(!b)return;S.mailbox=MAILS[b.dataset.mb];save('mailbox');bravo("C'est noté !");views.mail(el)}};
+
+/* à l'aide */
+views.sos=el=>{const h=S.contacts.find(c=>c.aide&&c.t);const tel=h?h.t.replace(/[^\d+]/g,''):'';
+el.innerHTML=`${h?`<a class="btn sos" style="width:100%;min-height:96px;font-size:1.5rem" href="tel:${esc(tel)}">Appeler ${esc(h.n)}</a>`:`<div class="card"><b>Choisissez la personne à appeler en cas de souci.</b> Dans « Ma famille », touchez « C'est mon aidant » à côté de son nom.<div class="row" style="margin-top:12px"><button class="btn green" data-open="fam">Ouvrir Ma famille</button></div></div>`}
+<h2 style="margin-top:18px">Numéros d'urgence, gratuits</h2><div class="sgrid"><a class="btn sos" href="tel:15">15 · SAMU (malaise, blessure)</a><a class="btn sos" href="tel:18">18 · Pompiers (feu, chute)</a><a class="btn sos" href="tel:17">17 · Police</a><a class="btn sos" href="tel:112">112 · Urgence en Europe</a><a class="btn alt" href="sms:114">114 · Par SMS, si vous ne pouvez pas parler</a></div>`};
+
+/* confort */
+views.conf=el=>{const c=S.conf;el.innerHTML=`<div class="card"><h2>Taille du texte</h2><div class="row" id="cfSize">${['Normal','Gros','Très gros'].map((t,i)=>`<button class="btn ${c.size===i?'':'alt'}" data-sz="${i}" aria-pressed="${c.size===i}">${t}</button>`).join('')}</div></div>
+<div class="card"><h2>Couleurs de l'écran</h2><div class="row" id="cfTheme">${[['normal','Normal'],['contrast','Contraste fort'],['night','Nuit, plus doux']].map(([k,t])=>`<button class="btn ${c.theme===k?'':'alt'}" data-th="${k}" aria-pressed="${c.theme===k}">${t}</button>`).join('')}</div></div>
+<div class="card"><h2>Lire les boutons à voix haute</h2><p class="sub" style="margin-top:0">Quand vous touchez un bouton, Clépo dit son nom.</p><button class="btn ${c.readBtns?'green':'alt'}" id="cfRead" aria-pressed="${c.readBtns}">${c.readBtns?'Activé':'Désactivé'}</button></div>
+<div class="card"><h2>La voix de Clépo</h2><div class="row" id="cfRate">${[[.8,'Lente'],[1,'Normale'],[1.2,'Rapide']].map(([r,t])=>`<button class="btn ${V.rate===r?'':'alt'}" data-rt="${r}" aria-pressed="${V.rate===r}">${t}</button>`).join('')}</div></div>`;
+el.onclick=e=>{const sz=e.target.closest('[data-sz]'),th=e.target.closest('[data-th]'),rt=e.target.closest('[data-rt]');
+ if(sz)setSize(+sz.dataset.sz);else if(th)setTheme(th.dataset.th);else if(e.target.closest('#cfRead')){c.readBtns=!c.readBtns;applyConf()}else if(rt){V.rate=+rt.dataset.rt;store.set('vrate',V.rate);if(typeof syncVoxUI==='function')syncVoxUI();say('Voici ma voix.')}else return;views.conf(el)}};
+document.addEventListener('click',e=>{if(!S.conf.readBtns)return;const b=e.target.closest('button,a');if(!b||b.closest('[data-say]')||b.id==='micBtn'||b.closest('#vox'))return;const t=(b.getAttribute('aria-label')||b.innerText||'').replace(/\s+/g,' ').trim().slice(0,60);if(t)say(t)});
+
+/* carnet */
+views.note=el=>{el.innerHTML=`<textarea id="nT" style="min-height:45vh" placeholder="Liste de courses, rendez-vous, numéros utiles…">${esc(S.notes)}</textarea><p class="sub" id="nS">Gardé automatiquement.</p>`;
+let t;$('nT').oninput=e=>{clearTimeout(t);$('nS').textContent='Enregistrement…';t=setTimeout(()=>{S.notes=e.target.value;save('notes');$('nS').textContent='Gardé automatiquement.'},500)}};
+
+/* apprendre l'ordinateur */
+const LESSONS=[['tap','Toucher le bon endroit','Attrapez la boule 5 fois'],['type','Écrire au clavier','Écrivez votre prénom'],['close','Fermer une fenêtre','Trouvez le bouton Fermer'],['drag','Déplacer un objet','Glissez le carré dans la boîte'],['bigmode','Écrire en gros','Le bouton jaune en bas']];
+const markDone=k=>{if(!S.done.includes(k)){S.done.push(k);save('done')}const v=$('lessons');if(v)views.learn(v.parentNode)};
+views.learn=el=>{el.innerHTML=`<p>${S.done.length}/${LESSONS.length} leçons réussies. Pas de stress : on peut recommencer autant qu'on veut.</p><div class="lesson" id="lessons">${LESSONS.map(([k,t,s])=>`<button data-l="${k}" class="${S.done.includes(k)?'done':''}">${t}<small>${s}</small></button>`).join('')}</div><div id="lz" style="margin-top:16px"></div>`;
+$('lessons').onclick=e=>{const b=e.target.closest('[data-l]');if(b)lesson[b.dataset.l]($('lz'))}};
+const lesson={
+tap(z){let n=0;z.innerHTML=`<h2>Touchez la boule. Elle bouge à chaque fois !</h2><p id="tc">0 sur 5</p><div id="zone"><button id="target" aria-label="La boule"></button></div>`;const zo=$('zone'),t=$('target');
+const mv=()=>{t.style.left=Math.random()*(zo.clientWidth-90)+'px';t.style.top=Math.random()*(zo.clientHeight-90)+'px'};mv();say('Touchez la boule.');
+t.onclick=()=>{n++;$('tc').textContent=n+' sur 5';if(n>=5){bravo('Bravo, vous êtes doué !');markDone('tap')}else mv()};z.scrollIntoView({behavior:'smooth'})},
+type(z){z.innerHTML=`<h2>Touchez la case blanche, puis écrivez votre prénom avec le clavier.</h2><input id="ty" type="text" autocomplete="off"><p class="sub">Une erreur ? La touche « Effacer » (la flèche vers la gauche) enlève la dernière lettre.</p><p id="tyOk" style="font-size:1.4rem;font-weight:700"></p>`;
+$('ty').focus();$('ty').oninput=e=>{const v=e.target.value.trim();$('tyOk').textContent=v.length>1?'Enchanté, '+v+' !':'';if(v.length>1&&!S.done.includes('type')){bravo('Bravo !');markDone('type')}}},
+close(z){z.innerHTML=`<h2>Une nouvelle fenêtre vient de s'ouvrir.</h2><p>Trouvez le bouton rouge « Fermer », tout en haut à droite de cette fenêtre, et touchez-le.</p>`;
+openWin('train',{title:"Fenêtre d'entraînement",color:'#ff8a1f',dx:80,html:`<div style="display:grid;place-items:center;height:100%;text-align:center"><div><h2>Je suis une fenêtre !</h2><p>Pour me fermer, touchez le bouton rouge <b>Fermer</b>, tout en haut à droite.</p><p class="sub">Petit plus : sur ordinateur, vous pouvez me déplacer en tenant la barre du haut.</p></div></div>`,onclose:()=>{bravo('Parfait, la fenêtre est fermée !');markDone('close')}});say('Touchez le bouton rouge Fermer, en haut à droite.')},
+drag(z){z.innerHTML=`<h2>Posez le doigt sur le carré orange et faites-le glisser jusque dans la boîte.</h2><div id="zone"><div id="goal">Posez-le ici</div><div id="piece">Moi</div></div>`;const p=$('piece'),zo=$('zone'),g=$('goal');let d=false,ox,oy;
+p.onpointerdown=e=>{d=true;ox=e.clientX-p.offsetLeft;oy=e.clientY-p.offsetTop;p.setPointerCapture(e.pointerId)};
+p.onpointermove=e=>{if(!d)return;p.style.left=Math.max(0,Math.min(zo.clientWidth-90,e.clientX-ox))+'px';p.style.top=Math.max(0,Math.min(zo.clientHeight-90,e.clientY-oy))+'px'};
+p.onpointerup=()=>{d=false;const a=p.getBoundingClientRect(),b=g.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;if(cx>b.left&&cx<b.right&&cy>b.top&&cy<b.bottom){p.style.left=g.offsetLeft+10+'px';p.style.top=g.offsetTop+10+'px';bravo('Gagné, il est dans la boîte !');markDone('drag')}};z.scrollIntoView({behavior:'smooth'})},
+bigmode(z){z.innerHTML=`<h2>Vous lisez mal ? Il y a un bouton pour ça.</h2><p>En bas de l'écran, il y a un bouton <b>jaune</b> avec un grand A : « Tout en gros ». Touchez-le : toutes les lettres deviennent grandes et en majuscules. Touchez-le encore pour revenir comme avant.</p>`;const b=$('bigBtn');b.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:700,iterations:4});
+const h=()=>{b.removeEventListener('click',h);bravo('Bravo, vous avez trouvé !');markDone('bigmode')};b.addEventListener('click',h)}};
+
+/* aide */
+const helps=[['Ouvrir une application','Touchez une des grandes icônes sur le bureau. Une fenêtre s\'ouvre.'],['Fermer une fenêtre','Touchez le bouton rouge Fermer, en haut à droite de la fenêtre.'],['Retrouver une fenêtre cachée','Regardez la barre en bas de l\'écran : chaque fenêtre ouverte y a son bouton. Touchez-le.'],['Tout voir en gros','Touchez le bouton jaune « Tout en gros » en bas de l\'écran.'],['Chercher sur Internet','Ouvrez Internet, écrivez votre question, puis touchez Chercher sur Google.'],['Un message bizarre ?','Ouvrez Vérifier un message et collez le message. Clépo vous dit si c\'est une arnaque.'],['Parler à Clépo','Touchez le micro violet en bas de l\'écran, attendez le petit bip, puis parlez. Par exemple : quelle heure est-il ?'],['En cas de souci','Touchez le bouton rouge « À l\'aide ». Il appelle votre aidant, ou les numéros d\'urgence.'],['Lire mes mails','Ouvrez Mon courrier, puis touchez votre messagerie.'],['Voir mieux','Ouvrez Confort : texte plus gros, contraste fort, ou mode nuit plus doux pour les yeux.']];
+views.help=el=>{el.innerHTML=helps.map(h=>`<div class="card"><h2>${h[0]}</h2><p style="margin:0">${h[1]}</p><div class="row" style="margin-top:10px"><button class="btn alt" data-say="${esc(h[1])}">Écouter</button></div></div>`).join('')+`<p class="note">Clépo OS protège vos données et vous aide à repérer les arnaques. Il ne remplace pas l'antivirus de l'ordinateur.</p>`};
+
+/* réglages */
+let helperOk=false;
+views.set=el=>{if(!helperOk){el.innerHTML=`<div class="card"><label for="hC">Code de la personne qui aide</label><input id="hC" type="password" inputmode="numeric" maxlength="8"><div class="row" style="margin-top:12px"><button class="btn" id="hGo">Entrer</button></div><p class="sub">Code de départ : 0000. Pensez à le changer.</p></div>`;
+$('hGo').onclick=()=>{if($('hC').value===S.helper){helperOk=true;views.set(el)}else info("Ce n'est pas le bon code.")};return}
+el.innerHTML=`<div class="card"><label for="sN">Prénom de la personne</label><input id="sN" type="text" value="${esc(S.name)}" placeholder="Par exemple : Jeannine"></div>
+<div class="card"><label for="sP">Code secret à l'allumage (4 chiffres, laisser vide pour aucun)</label><input id="sP" type="password" inputmode="numeric" maxlength="4" value="${esc(S.pin)}"></div>
+<div class="card"><label for="sH">Nouveau code de la personne qui aide</label><input id="sH" type="password" inputmode="numeric" maxlength="8" placeholder="4 à 8 chiffres"></div>
+<div class="row"><button class="btn green" id="sSave">Enregistrer</button><button class="btn red" id="sWipe">Tout effacer</button></div>`;
+$('sSave').onclick=()=>{const p=$('sP').value.trim(),h=$('sH').value.trim();if(p&&!/^\d{4}$/.test(p)){info('Le code secret doit avoir 4 chiffres.');return}if(h&&!/^\d{4,8}$/.test(h)){info('Le code de la personne qui aide doit avoir de 4 à 8 chiffres.');return}
+S.name=$('sN').value.trim();S.pin=p;save('name');save('pin');if(h){S.helper=h;save('helper')}refreshHello();bravo("C'est enregistré !")};
+$('sWipe').onclick=async()=>{if(!await ask('Effacer toutes les photos, documents, contacts et notes de cet appareil ? On ne pourra pas revenir en arrière.',[{t:'Oui, tout effacer',c:'red',v:1},{t:'Non',c:'alt',v:0}]))return;
+for(const p of await dbAll('photos'))await dbDel('photos',p.id);for(const d of await dbAll('docs'))await dbDel('docs',d.id);S.contacts=[];S.notes='';S.done=[];save('contacts');save('notes');save('done');info('Tout a été effacé.')}};
+
+/* ===== Clépo, l'assistant vocal ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const vox={state:'idle'};
+let rec=null,recMode=null,restartT=null,backoff=500,raf=0,wakePaused=false,actx=null;
+const hush=()=>{sayId++;sayBusy=false;try{speechSynthesis.cancel()}catch(e){}};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/['’-]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const locked=()=>!$('lock').classList.contains('hidden');
+const setYou=t=>{$('voxYou').textContent=t};
+const setMe=t=>{$('voxMe').textContent=t};
+const setAct=h=>{$('voxAct').innerHTML=h||''};
+const setState=s=>{vox.state=s;$('micBtn').classList.toggle('on',s==='listen');$('vox').dataset.state=s};
+const orbC=$('orbC'),octx=orbC.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL=[['#2f6bff','#7b4dff'],['#7b4dff','#ff4f9a'],['#ff4f9a','#ffd23f']];
+function drawOrb(t){raf=requestAnimationFrame(drawOrb);const w=orbC.width,h=orbC.height,cx=w/2,cy=h/2,R=w*.3,st=vox.state;
+ let amp=st==='listen'?.16:st==='speak'?.09+Math.random()*.05:st==='think'?.08:.035,sp=st==='listen'?.006:st==='think'?.012:st==='speak'?.008:.002;if(calm){amp*=.3;sp*=.3}
+ octx.clearRect(0,0,w,h);
+ for(let L=0;L<3;L++){octx.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=Math.PI/48){const k=1+amp*(Math.sin(a*3+t*sp*(1+L*.35)+L)*.6+Math.sin(a*5-t*sp*1.3+L*2)*.4),r=R*(1.18-L*.14)*k,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;a?octx.lineTo(x,y):octx.moveTo(x,y)}
+  octx.closePath();const g=octx.createLinearGradient(0,0,w,h);g.addColorStop(0,COL[L][0]);g.addColorStop(1,COL[L][1]);octx.globalAlpha=[.3,.5,.95][L];octx.fillStyle=g;octx.fill()}
+ octx.globalAlpha=.9;octx.fillStyle='#fff';const e=st==='listen'?6+Math.sin(t*.02)*3:st==='speak'?5+Math.random()*4:4;octx.beginPath();octx.arc(cx-R*.32,cy-R*.05,e,0,7);octx.arc(cx+R*.32,cy-R*.05,e,0,7);octx.fill();octx.globalAlpha=1}
+const showVox=()=>{const v=$('vox');if(v.classList.contains('hidden')){v.classList.remove('hidden');cancelAnimationFrame(raf);raf=requestAnimationFrame(drawOrb)}};
+const hideVox=()=>{$('vox').classList.add('hidden');cancelAnimationFrame(raf);if(recMode==='cmd')stopRec();hush();setState('idle');resumeWake(700)};
+const beep=()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime;o.type='sine';o.frequency.setValueAtTime(660,n);o.frequency.exponentialRampToValueAtTime(990,n+.12);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.18);o.connect(g).connect(actx.destination);o.start(n);o.stop(n+.2)}catch(e){}};
+function stopRec(){clearTimeout(restartT);if(rec){const r=rec;rec=null;r.onend=null;r.onresult=null;r.onerror=null;try{r.abort()}catch(e){}}recMode=null}
+function stopWakeOnly(){if(recMode==='wake')stopRec();clearTimeout(restartT)}
+function resumeWake(d){clearTimeout(restartT);if(!SR||!V.wake||wakePaused||document.hidden)return;restartT=setTimeout(()=>{if(!rec&&!sayBusy&&vox.state!=='listen')startRec('wake');else if(!rec)resumeWake(1500)},d||300)}
+function startRec(mode){stopRec();if(!SR)return false;let r;try{r=new SR()}catch(e){return false}
+ rec=r;recMode=mode;r.lang='fr-FR';r.continuous=mode==='wake';r.interimResults=mode==='cmd';r.maxAlternatives=1;let finalTxt='',err='';
+ r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){if(mode==='cmd')finalTxt+=' '+t;else onWake(t)}else live+=t}if(mode==='cmd'&&rec===r)setYou('« '+(finalTxt+' '+live).trim()+' »')};
+ r.onerror=e=>{err=e.error||'x'};
+ r.onend=()=>{if(rec!==r)return;rec=null;recMode=null;
+  if(err==='not-allowed'||err==='service-not-allowed'){if(mode==='wake'){wakePaused=true;return}setState('idle');setMe("Je n'ai pas le droit d'utiliser le micro. Touchez le petit cadenas à gauche de l'adresse, tout en haut, et autorisez le micro.");return}
+  if(err==='audio-capture'){setState('idle');if(mode==='cmd'){setMe("Je ne trouve pas de micro. Vérifiez qu'il est bien branché.")}return}
+  if(err==='network'){if(mode==='cmd'){setState('idle');setMe("Pour m'entendre, j'ai besoin d'Internet. Vérifiez la connexion, ou écrivez votre demande dans la case.")}backoff=Math.min(backoff*2,15000);resumeWake(backoff);return}
+  if(mode==='cmd'){const t=finalTxt.trim();if(t){backoff=500;handle(t)}else{setState('idle');setYou('');setMe("Je n'ai rien entendu. Touchez le micro, attendez le petit bip, puis parlez.");resumeWake(700)}return}
+  if(err&&err!=='no-speech'&&err!=='aborted')backoff=Math.min(backoff*2,15000);else backoff=500;resumeWake(backoff)};
+ try{if(mode==='cmd'){beep();setState('listen');setYou('Je vous écoute…')}r.start();return true}catch(e){rec=null;recMode=null;if(mode==='cmd')setState('idle');return false}}
+const WAKE=/(?:^| )(?:cle ?po|cle ?pot|cle ?peau|cle ?pau|cle ?paul|kle ?po|klepo|clepo)(?: |$)/;
+function onWake(t){const n=norm(t),m=n.match(WAKE);if(!m)return;backoff=500;const rest=n.slice(m.index+m[0].length).trim();stopRec();showVox();
+ if(rest.length>4)handle(rest);else{setYou('« '+t.trim()+' »');reply('Oui, je vous écoute.',()=>startRec('cmd'))}}
+let lastReply='';
+function reply(text,after){lastReply=text;setMe(text);setState('speak');stopRec();say(text,()=>{if(vox.state==='speak')setState('idle');if(after)after();else resumeWake(700)})}
+const findTop=()=>{let best=null,bz=-1;for(const k in W){const el=W[k].el;if(!el.classList.contains('hidden')&&+el.style.zIndex>bz){bz=+el.style.zIndex;best=k}}return best};
+const APPW=[['sos',/a l aide|au secours|urgence/],['conf',/confort|contraste|couleur|lumiere/],['web',/internet|google|navigateur|\bweb\b/],['photo',/photo|image/],['fam',/famille|proche|contact|repertoire/],['doc',/document|papier|fichier/],['note',/carnet|\bnotes?\b|bloc note/],['secu',/arnaque|securite|verifi/],['mail',/courrier|\bmails?\b|messagerie|boite mail|e mail/],['learn',/apprend|lecon|cours/],['help',/\baide\b/],['set',/reglage|parametre/]];
+const appIn=n=>{for(const[k,re]of APPW)if(re.test(n))return k;return null};
+const sayList="Vous pouvez me dire par exemple : ouvre mes photos. Quelle heure est-il ? Appelle Julie. Cherche la recette de la truffade. Note : acheter du pain. Lis-moi la fenêtre. Ouvre mes mails. Mode nuit. Ou bien : tout en gros. En cas de souci, dites : à l'aide.";
+function handle(raw){raw=String(raw).trim();if(!raw)return;showVox();setAct('');setYou('« '+raw+' »');setState('think');const n=norm(raw);let m;
+ if(/^(stop|arrete|tais toi|silence|chut|ca suffit)/.test(n)){hush();setState('idle');setMe("D'accord, je me tais.");resumeWake(700);return}
+ if(/quelle heure|l heure|il est quelle heure/.test(n)){const d=new Date(),mn=d.getMinutes();return reply('Il est '+d.getHours()+' heure'+(d.getHours()>1?'s':'')+(mn?' '+mn:' pile')+'.')}
+ if(/quel jour|quelle date|on est quel|date d aujourd hui|on est le combien/.test(n))return reply('Nous sommes '+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.');
+ if(locked())return reply("L'ordinateur est fermé. Touchez « Ouvrir l'ordinateur », puis parlez-moi.");
+ if(/a l aide|au secours|aidez moi|urgence|je suis tombe|je me suis fait mal|j ai mal|appelle les secours|samu|pompier/.test(n)){openWin('sos');return reply("J'ouvre l'aide d'urgence. Touchez le gros bouton rouge pour appeler.")}
+ if(/que sais tu|tu sais faire|qu est ce que tu (peux|sais)|aide moi|comment (ca|tu) marche|tu fais quoi|tu peux faire quoi/.test(n))return reply(sayList);
+ if(/^merci/.test(n))return reply('Avec plaisir'+(S.name?', '+S.name:'')+' !');
+ if(/^(bonjour|salut|coucou|bonsoir|hello)( cle ?po)?$/.test(n))return reply(hello()+' Que puis-je faire pour vous ?');
+ if(/^(cherche|chercher|recherche|trouve|c est quoi|qu est ce que c est|qui est|qui etait|google)\b/.test(n)){
+  const q=raw.replace(/^\s*(cherche[rz]?|recherche[rz]?|trouve[rz]?[- ]moi|trouve[rz]?|c['’]est quoi|qu['’]est[- ]ce que c['’]est|google)\s*(sur (internet|google)\s*)?/i,'').trim();
+  if(!q)return reply("Qu'est-ce que je dois chercher ?",()=>startRec('cmd'));
+  const url='https://www.google.fr/search?q='+encodeURIComponent(q);openWin('web');setTimeout(()=>{const i=$('q');if(i){i.value=q;i.dispatchEvent(new Event('input'))}},60);
+  setAct(`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Voir la recherche</a>`);return reply("J'ai préparé la recherche : "+q+". Touchez le bouton « Voir la recherche ».")}
+ if((m=n.match(/^(?:appelle|appeler|appel|telephone a|telephoner a|telephone|appelle moi)\s+(.+)/))){const who=m[1].replace(/^(a |ma |mon |la |le )/,'').trim();
+  const c=S.contacts.find(c=>{const cn=norm(c.n);return cn===who||who.includes(cn)||cn.includes(who)});
+  if(!c){openWin('fam');return reply('Je ne trouve pas '+who.replace(/(^| )\S/g,x=>x.toUpperCase())+' dans votre famille. Vous pouvez l\'ajouter dans « Ma famille ».')}
+  const tel=(c.t||'').replace(/[^\d+]/g,'');
+  if(tel){setAct(`<a class="btn green" href="tel:${esc(tel)}">Appeler ${esc(c.n)}</a>`);return reply("J'ai trouvé "+c.n+". Touchez le bouton vert pour l'appeler.")}
+  if(c.e){setAct(`<a class="btn" href="mailto:${esc(c.e)}">Écrire à ${esc(c.n)}</a>`);return reply("Je n'ai pas le numéro de "+c.n+", mais j'ai son adresse mail. Touchez le bouton pour lui écrire.")}}
+ if(/^(note|notez|noter|ecris|ecrit|ecrire|retiens|rajoute|ajoute)\b/.test(n)&&!/photo|document/.test(n)){
+  const txt=raw.replace(/^\s*(note[rz]?|[ée]cri[st]|[ée]crire|retien[st]|rajoute[rz]?|ajoute[rz]?)\s*(dans (mon|le) carnet\s*)?[:,]?\s*(que\s+)?/i,'').trim();
+  if(!txt)return reply("Qu'est-ce que je dois noter ?",()=>startRec('cmd'));
+  S.notes=(S.notes?S.notes.replace(/\s*$/,'')+'\n':'')+'• '+txt+' ('+new Date().toLocaleDateString('fr-FR')+')';save('notes');const ta=$('nT');if(ta)ta.value=S.notes;
+  return reply("C'est noté dans votre carnet : "+txt+'.')}
+ if(/tres gros|encore plus gros|encore plus grand/.test(n)){setSize(2);return reply('Voilà, tout est en très gros.')}
+ if(/mode nuit|plus doux|baisse la lumiere|moins de lumiere|ca m eblouit/.test(n)){setTheme('night');return reply("J'ai mis l'écran en mode nuit, plus doux pour les yeux.")}
+ if(/contraste/.test(n)&&!/^ouvre/.test(n)){setTheme('contrast');return reply("J'ai mis le contraste fort.")}
+ if(/couleurs? normales?|mode normal|mode jour|remets la lumiere/.test(n)){setTheme('normal');return reply('Les couleurs sont revenues à la normale.')}
+ if(/(tout )?en gros|plus gros|plus grand|agrandi|je vois mal|je vois pas|j y vois rien|grossi/.test(n)){setBig(true);return reply('Voilà, tout est en gros.')}
+ if(/en petit|plus petit|taille normale|en normal|remets normal/.test(n)){setBig(false);return reply("C'est revenu à la taille normale.")}
+ if(/ferme tout|tout fermer|ferme toutes/.test(n)){const ks=Object.keys(W);ks.forEach(closeWin);return reply(ks.length?"J'ai tout fermé.":"Il n'y avait rien d'ouvert.")}
+ if(/^(ferme|fermer|quitte|quitter)\b/.test(n)){const k=appIn(n)||findTop();if(k&&W[k]){const t=W[k].title;closeWin(k);return reply("J'ai fermé "+t+'.')}return reply("Il n'y a pas de fenêtre ouverte.")}
+ if(/^(lis|lire|lit|relis|relire)\b/.test(n)){if(/carnet|note/.test(n))return reply(S.notes.trim()?'Voici votre carnet. '+S.notes.slice(0,900):'Votre carnet est vide.');
+  const k=findTop();if(!k)return reply("Il n'y a rien à lire pour l'instant. Ouvrez d'abord une application.");
+  const t=W[k].el.querySelector('.wbody').innerText.replace(/Lire à voix haute/g,'').replace(/\s+/g,' ').trim().slice(0,900);return reply(t||"Cette fenêtre est vide.")}
+ if(/meteo|quel temps|va t il pleuvoir|il va pleuvoir|temps fait il/.test(n)){setAct('<a class="btn" href="https://meteofrance.com" target="_blank" rel="noopener">Voir la météo</a>');return reply('Pour la météo, touchez le bouton « Voir la météo ».')}
+ if(/verrouill|mets en veille|eteins l ecran|ferme l ordinateur/.test(n))return reply("Je ferme l'ordinateur. À tout à l'heure !",()=>{$('sLock').click();resumeWake(700)});
+ const k=appIn(n);if(k){openWin(k);return reply("J'ouvre « "+APPS[k].t+' ».')}
+ reply("Je n'ai pas bien compris. "+sayList)}
+$('micBtn').onclick=()=>{showVox();wakePaused=false;if(!SR){setState('idle');setMe("Pour me parler à voix haute, ouvrez Clépo OS avec Google Chrome ou Microsoft Edge. Ici, vous pouvez écrire votre demande dans la case.");$('voxIn').focus();return}
+ if(recMode==='cmd'){stopRec();setState('idle');setYou('');resumeWake(500);return}
+ hush();setAct('');if(!startRec('cmd'))setMe('Le micro ne répond pas. Réessayez dans un instant.')};
+$('voxForm').onsubmit=e=>{e.preventDefault();const v=$('voxIn').value;$('voxIn').value='';if(recMode==='cmd')stopRec();hush();handle(v)};
+$('voxX').onclick=hideVox;
+$('voxAgain').onclick=()=>{if(lastReply)reply(lastReply);else reply('Touchez le micro et parlez-moi.')};
+const RATES=[[.8,'lente'],[1,'normale'],[1.2,'rapide']];
+const syncVoxUI=()=>{$('voxWake').textContent='« Bonjour Clépo » : '+(V.wake?'activé':'désactivé');$('voxWake').setAttribute('aria-pressed',V.wake);$('wakeDot').classList.toggle('hidden',!(V.wake&&SR));const r=RATES.find(x=>x[0]===V.rate)||RATES[1];$('voxRate').textContent='Voix '+r[1]};
+$('voxWake').onclick=()=>{V.wake=!V.wake;store.set('wake',V.wake);syncVoxUI();if(V.wake){if(!SR){setMe("L'écoute « Bonjour Clépo » marche avec Google Chrome ou Microsoft Edge.");return}wakePaused=false;setMe('Dites « Bonjour Clépo » quand vous voulez me parler. La pastille verte sur le micro montre que je vous écoute.');resumeWake(300)}else{stopWakeOnly();setMe("D'accord, je ne vous écoute que si vous touchez le micro.")}};
+$('voxRate').onclick=()=>{const i=(RATES.findIndex(x=>x[0]===V.rate)+1)%RATES.length;V.rate=RATES[i][0];store.set('vrate',V.rate);syncVoxUI();showVox();reply('Voici ma voix '+RATES[i][1]+'.')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWakeOnly();else resumeWake(500)});
+syncVoxUI();if(V.wake)resumeWake(1500);
+
+dbOpen();refreshHello();
+}
+</script>
+</body>
+</html>
